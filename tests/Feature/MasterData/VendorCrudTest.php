@@ -17,8 +17,9 @@ use Tests\Concerns\SeedsMasterData;
  *     'vendor.create', 'vendor.store', 'vendor.update', 'vendor.edit').
  *     Akibatnya proses berakhir dengan RouteNotFoundException.
  *  2) route 'vendor.update' didefinisikan sebagai POST /vendor/update TANPA
- *     parameter {id}, sedangkan method update(Request, $id) mengharapkan $id dari
- *     route. $id menjadi null -> findOrFail(null) gagal.
+ *     parameter {id}, sedangkan method update(Request, $id) mewajibkan argumen
+ *     kedua. Controller dipanggil dengan 1 argumen -> ArgumentCountError (bahkan
+ *     sebelum findOrFail sempat berjalan).
  *
  * Test ini mendokumentasikan kondisi NYATA di Laravel 10. Jika perilaku berubah
  * setelah upgrade (mis. exception jenis lain), test akan menyorotnya untuk ditinjau.
@@ -65,24 +66,25 @@ class VendorCrudTest extends BusinessTestCase
             ->assertRedirect('/vendor/create');
     }
 
-    public function test_update_currently_fails_due_to_missing_route_param_and_route_name(): void
+    public function test_update_currently_fails_because_route_has_no_id_parameter(): void
     {
         $user = $this->makeUser();
-        $idVendor = $this->makeVendor($user->id);
+        $this->makeVendor($user->id);
 
-        // Baseline bug: route vendor.update tanpa {id} => $id null => findOrFail gagal.
+        // Baseline bug: route 'vendor.update' = POST /vendor/update TANPA {id},
+        // sedangkan update(Request $request, $id) mewajibkan argumen kedua.
+        // Laravel memanggil controller dengan 1 argumen saja, sehingga PHP melempar
+        // ArgumentCountError LEBIH DULU, sebelum baris findOrFail($id) tercapai.
+        // (Inilah perilaku NYATA di Laravel 10 yang dikunci sebagai baseline.)
         $this->withoutExceptionHandling();
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $this->actingAs($user)->post('/vendor/update', [
             'nama_vendor'    => 'Harusnya Baru',
             'alamat_vendor'  => 'Alamat',
             'id_akun_hutang' => $this->makeAkun($user->id),
         ]);
-
-        // Catatan: seandainya suatu entity vendor berhasil ditemukan, langkah
-        // berikutnya tetap akan gagal pada route('vendor.index') yang tidak ada.
     }
 
     public function test_destroy_redirect_target_route_is_missing(): void
