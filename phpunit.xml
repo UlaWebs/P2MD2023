@@ -3,6 +3,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         cacheDirectory=".phpunit.cache"
 >
     <testsuites>
         <testsuite name="Unit">
@@ -20,7 +21,11 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:OyhR8oA9EAmiUKeYgPQrK2VwZcti6i3b4R5NPoC5Vn4="/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- Laravel 11 menamai ulang CACHE_DRIVER -> CACHE_STORE (keduanya
+             disertakan agar aman bila ada kode lama yang masih membaca CACHE_DRIVER). -->
+        <env name="CACHE_STORE" value="array"/>
         <env name="CACHE_DRIVER" value="array"/>
         <!-- Tier A (auth/unit): SQLite in-memory + migration framework. -->
         <env name="DB_CONNECTION" value="sqlite"/>
