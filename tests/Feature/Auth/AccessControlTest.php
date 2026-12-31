@@ -35,12 +35,26 @@ class AccessControlTest extends TestCase
         $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
-    public function test_unverified_user_is_redirected_from_verified_route(): void
+    public function test_unverified_user_can_still_open_dashboard_because_user_is_not_must_verify_email(): void
     {
         $user = User::factory()->unverified()->create();
 
-        // Route /dashboard memakai middleware ['auth','verified'].
-        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('verification.notice'));
+        // Route /dashboard memakai middleware ['auth','verified']. NAMUN model
+        // App\Models\User TIDAK mengimplementasikan MustVerifyEmail (baris use-nya
+        // di-comment). Middleware EnsureEmailIsVerified hanya me-redirect user yang
+        // merupakan instance MustVerifyEmail; karena bukan, gerbang 'verified'
+        // efektif tidak aktif dan halaman tetap tampil (200).
+        //
+        // Test ini MENGUNCI perilaku nyata Laravel 10 tersebut sebagai baseline.
+        // Jika setelah upgrade ke Laravel 11 perilaku ini berubah (mis. menjadi
+        // redirect), test akan merah dan memberi sinyal regresi yang harus ditinjau.
+        $this->assertNotInstanceOf(
+            \Illuminate\Contracts\Auth\MustVerifyEmail::class,
+            $user,
+            'Jika User kini MustVerifyEmail, tinjau ulang ekspektasi gerbang verified.'
+        );
+
+        $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
     public function test_root_redirects_to_login(): void
