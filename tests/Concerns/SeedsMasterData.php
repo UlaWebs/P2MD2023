@@ -117,6 +117,30 @@ trait SeedsMasterData
         ], $overrides), 'id_vendor');
     }
 
+    /**
+     * Seed satu baris akun_default (mapping akun untuk jurnal otomatis).
+     *
+     * $key adalah id_akun_default sesuai yang dipakai aplikasi, mis.:
+     * 'ppn masukan', 'ppn keluaran', 'laba ditahan', 'laba rugi', 'saldo awal',
+     * 'kerugian pelepasan aset', 'keuntungan pelepasan aset'.
+     * Mengembalikan id_akun yang dipetakan.
+     */
+    protected function makeAkunDefault(string $key, int $idAkun, int $userId): int
+    {
+        DB::table('akun_default')->updateOrInsert(
+            ['id_akun_default' => $key],
+            [
+                'id_akun'         => $idAkun,
+                'keterangan'      => $key,
+                'user_id_created' => $userId,
+                'created_at'      => now(),
+                'updated_at'      => now(),
+            ]
+        );
+
+        return $idAkun;
+    }
+
     /** Buat satu pelanggan, kembalikan id_pelanggan. */
     protected function makePelanggan(int $userId, array $overrides = []): int
     {
