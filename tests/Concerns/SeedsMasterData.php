@@ -153,4 +153,36 @@ trait SeedsMasterData
             'user_id_created' => $userId,
         ], $overrides), 'id_pelanggan');
     }
+
+    /** Buat satu baris persediaan untuk item, kembalikan id_persediaan_header. */
+    protected function makePersediaan(int $userId, int $idItem, array $overrides = []): int
+    {
+        return DB::table('persediaan')->insertGetId(array_merge([
+            'tgl_persediaan'  => '2024-01-10',
+            'keterangan'      => 'seed persediaan',
+            'id_item'         => $idItem,
+            'kuantitas'       => 100,
+            'harga_satuan'    => 2500,
+            'created_at'      => now(),
+            'user_id_created' => $userId,
+        ], $overrides), 'id_persediaan_header');
+    }
+
+    /** Buat satu pemesanan_header, kembalikan id_pemesanan_header. */
+    protected function makePemesananHeader(int $userId, array $overrides = []): int
+    {
+        return DB::table('pemesanan_header')->insertGetId(array_merge([
+            'no_pemesanan'       => 'PO'.fake()->unique()->numberBetween(1000, 9999),
+            'tgl_pemesanan'      => '2024-01-10',
+            'keterangan'         => 'seed pemesanan',
+            'id_supplier'        => $this->makeSupplier($userId),
+            'status'             => 'Pending',
+            'tgl_jatuh_tempo'    => '2024-02-10',
+            'alamat_pengiriman'  => 'Gudang Pusat',
+            'id_kas'             => $this->makeKas($userId),
+            'nominal_uang_muka'  => 0,
+            'created_at'         => now(),
+            'user_id_created'    => $userId,
+        ], $overrides), 'id_pemesanan_header');
+    }
 }
