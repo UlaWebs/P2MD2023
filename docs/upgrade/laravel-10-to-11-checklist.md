@@ -73,7 +73,7 @@ Mayoritas middleware di `Kernel.php` adalah bawaan L10 yang **sudah jadi default
 
 - [ ] **Blocker:** tidak ada `database/migrations`. Skema bisnis & stored function (`kode_pelanggan()`, dll.) dibuat manual di PostgreSQL.
 - [ ] Tunggu `database/schema/pgsql-schema.sql` dari tim (schema dump) sebelum menulis test yang menyentuh tabel bisnis.
-- [ ] Untuk tabel bawaan framework (users, sessions, cache, jobs, personal_access_tokens), sediakan migration framework agar auth test bisa jalan di SQLite — lihat `database/migrations/` yang ditambahkan di Fase 2.
+- [ ] Untuk tabel bawaan framework (users, password_reset_tokens, sessions), sediakan migration framework agar auth test bisa jalan di SQLite — lihat `database/migrations/0001_01_01_000000_create_users_table.php`. Tabel `personal_access_tokens` TIDAK dibuat manual: Sanctum sudah mendaftarkan migration-nya sendiri (menambah manual → error "already exists").
 - [ ] `php artisan test` tahap awal hanya menargetkan suite yang tidak bergantung skema bisnis (auth).
 
 ## 8. Verifikasi pasca-upgrade (Fase 4, jangan sekarang)

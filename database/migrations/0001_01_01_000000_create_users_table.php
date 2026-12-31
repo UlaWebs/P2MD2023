@@ -8,11 +8,15 @@ use Illuminate\Support\Facades\Schema;
  * Migration tabel bawaan framework untuk keperluan TESTING saja.
  *
  * Catatan penting: skema bisnis aplikasi (akun, pelanggan, jurnal, dll.) TIDAK
- * dikelola lewat migration ini — skema itu dibuat manual di PostgreSQL dan akan
+ * dikelola lewat migration ini — skema itu dibuat manual di PostgreSQL dan
  * disediakan terpisah lewat database/schema/pgsql-schema.sql. Migration ini hanya
  * menyediakan tabel standar Laravel (users, password reset, sessions) supaya
- * safety-net test autentikasi bisa berjalan di SQLite in-memory saat CI/lokal,
- * independen dari skema PostgreSQL produksi.
+ * safety-net test autentikasi (Tier A) bisa berjalan di SQLite in-memory saat
+ * CI/lokal, independen dari skema PostgreSQL produksi.
+ *
+ * Tabel personal_access_tokens TIDAK dibuat di sini: Laravel Sanctum sudah
+ * mendaftarkan migration-nya sendiri secara otomatis. Menambahkannya manual
+ * menyebabkan error "table personal_access_tokens already exists".
  */
 return new class extends Migration
 {
