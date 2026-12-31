@@ -2,10 +2,9 @@
 
 namespace Tests\Feature\MasterData;
 
-use App\Models\Akun;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Tests\BusinessTestCase;
+use Tests\Concerns\SeedsMasterData;
 
 /**
  * Safety-net Tier B — CRUD master data Pelanggan (PelangganController).
@@ -17,36 +16,11 @@ use Tests\BusinessTestCase;
  */
 class PelangganCrudTest extends BusinessTestCase
 {
-    private function actingUser(): User
-    {
-        // Dibuat di koneksi pgsql_testing (default sudah diarahkan ke sana).
-        return User::factory()->create();
-    }
-
-    private function seedAkunPiutang(int $userId): int
-    {
-        // akun butuh id_jenis_akun (FK). Buat jenis_akun minimal lalu akun.
-        $idJenis = DB::table('jenis_akun')->insertGetId([
-            'nama_jenis_akun' => 'Aktiva Lancar',
-            'created_at' => now(),
-            'user_id_created' => $userId,
-            'is_group' => false,
-            'kode_tipe_akun' => 'AL',
-            'posisi' => 'debit',
-        ], 'id_jenis_akun');
-
-        return DB::table('akun')->insertGetId([
-            'kode_akun' => '1-1200',
-            'nama_akun' => 'Piutang Usaha',
-            'created_at' => now(),
-            'user_id_created' => $userId,
-            'id_jenis_akun' => $idJenis,
-        ], 'id_akun');
-    }
+    use SeedsMasterData;
 
     public function test_index_lists_pelanggan_for_authenticated_user(): void
     {
-        $user = $this->actingUser();
+        $user = $this->makeUser();
 
         $this->actingAs($user)->get('/pelanggan')
             ->assertOk()
@@ -55,8 +29,8 @@ class PelangganCrudTest extends BusinessTestCase
 
     public function test_store_creates_pelanggan_and_generates_kode_from_stored_function(): void
     {
-        $user = $this->actingUser();
-        $idAkun = $this->seedAkunPiutang($user->id);
+        $user = $this->makeUser();
+        $idAkun = $this->makeAkun($user->id);
 
         $response = $this->actingAs($user)->post('/pelanggan/store', [
             'nama_pelanggan'   => 'PT Uji Coba',
@@ -79,7 +53,7 @@ class PelangganCrudTest extends BusinessTestCase
 
     public function test_store_requires_nama_and_akun_piutang(): void
     {
-        $user = $this->actingUser();
+        $user = $this->makeUser();
 
         // Controller hanya memvalidasi nama_pelanggan & id_akun_piutang sebagai required.
         $this->actingAs($user)
@@ -97,8 +71,8 @@ class PelangganCrudTest extends BusinessTestCase
 
     public function test_update_changes_pelanggan_fields(): void
     {
-        $user = $this->actingUser();
-        $idAkun = $this->seedAkunPiutang($user->id);
+        $user = $this->makeUser();
+        $idAkun = $this->makeAkun($user->id);
 
         $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama_pelanggan'    => 'Nama Lama',
@@ -125,8 +99,8 @@ class PelangganCrudTest extends BusinessTestCase
 
     public function test_destroy_deletes_pelanggan(): void
     {
-        $user = $this->actingUser();
-        $idAkun = $this->seedAkunPiutang($user->id);
+        $user = $this->makeUser();
+        $idAkun = $this->makeAkun($user->id);
 
         $idPelanggan = DB::table('pelanggan')->insertGetId([
             'nama_pelanggan'   => 'Hapus Saya',
