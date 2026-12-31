@@ -13,8 +13,10 @@ use Tests\Concerns\SeedsMasterData;
  * memanggil pengambilan_penjualan() -> jurnal() memanggil jurnal_penjualan_tunai().
  *
  * jurnal_penjualan_tunai() membuat jurnal dari id_akun_kas (header),
- * id_akun_penjualan & id_akun_hpp (item). Jika tak ada detail/header, fungsi
- * mengembalikan 'Data tidak ditemukan'. Test mengunci perilaku Laravel 10.
+ * id_akun_penjualan & id_akun_hpp (item). Pada header tanpa baris detail, fungsi
+ * sempat menyisipkan jurnal_header lalu gagal pada jurnal_detail (not_null_violation)
+ * dan mengembalikan 'Data gagal masuk, ada isian mandatory yang kosong'.
+ * Test mengunci perilaku Laravel 10.
  */
 class PenjualanTunaiTest extends BusinessTestCase
 {
@@ -67,7 +69,7 @@ class PenjualanTunaiTest extends BusinessTestCase
             ->assertSessionHasErrors(['tgl_penjualan', 'keterangan', 'id_pelanggan', 'kas']);
     }
 
-    public function test_jurnal_on_header_without_detail_returns_data_tidak_ditemukan(): void
+    public function test_jurnal_on_header_without_detail_returns_mandatory_violation_message(): void
     {
         $user = $this->makeUser();
         $m = $this->bootMasterData($user->id);
@@ -82,12 +84,17 @@ class PenjualanTunaiTest extends BusinessTestCase
             'user_id_created'     => $user->id,
         ], 'id_penjualan_tunai_header');
 
-        // Tanpa baris detail, fungsi jurnal mengembalikan 'Data tidak ditemukan'
-        // (loop detail tidak pernah tereksekusi) dan tidak membuat jurnal_header.
+        // Perilaku NYATA (dikonfirmasi oleh runtime PostgreSQL): header ADA, jadi
+        // loop header berjalan dan sempat INSERT jurnal_header. Karena tidak ada
+        // baris detail, nilai wajib pada jurnal_detail menjadi NULL -> memicu
+        // not_null_violation -> blok EXCEPTION fungsi mengembalikan
+        // 'Data gagal masuk, ada isian mandatory yang kosong'.
         $this->actingAs($user)->get('/penjualantunai/jurnal/'.$idHeader)
             ->assertRedirect('penjualantunai')
-            ->assertSessionHas('success', 'Data tidak ditemukan');
+            ->assertSessionHas('success', 'Data gagal masuk, ada isian mandatory yang kosong');
 
+        // Efek INSERT jurnal_header di dalam blok plpgsql ikut ter-rollback ketika
+        // exception ditangani, sehingga tidak ada jurnal yang menetap.
         $this->assertDatabaseMissing('jurnal_header', [
             'id_transaksi'    => $idHeader,
             'jenis_transaksi' => 'penjualan tunai',
