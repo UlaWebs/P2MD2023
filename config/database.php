@@ -78,6 +78,25 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        // Koneksi khusus untuk Tier B (test alur bisnis) di PostgreSQL asli.
+        // Skema + stored function dimuat dari database/schema/pgsql-schema.sql.
+        // Nilai default menunjuk database terpisah 'db_p2md2023_testing' agar
+        // tidak pernah menyentuh database pengembangan/produksi.
+        'pgsql_testing' => [
+            'driver' => 'pgsql',
+            'url' => env('DB_TESTING_URL'),
+            'host' => env('DB_TESTING_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_TESTING_PORT', env('DB_PORT', '5432')),
+            'database' => env('DB_TESTING_DATABASE', 'db_p2md2023_testing'),
+            'username' => env('DB_TESTING_USERNAME', env('DB_USERNAME', 'postgres')),
+            'password' => env('DB_TESTING_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DATABASE_URL'),
