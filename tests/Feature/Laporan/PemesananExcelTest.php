@@ -22,10 +22,12 @@ class PemesananExcelTest extends BusinessTestCase
         $user = $this->makeUser();
         $idHeader = $this->makePemesananHeader($user->id);
 
-        $response = $this->actingAs($user)->get('/pemesanan/excel/'.$idHeader);
+        [$response, $bytes] = $this->captureEchoedResponse(
+            fn () => $this->actingAs($user)->get('/pemesanan/excel/'.$idHeader)
+        );
         $response->assertOk();
 
-        $sheet = $this->loadXlsxFromResponse($response)->getActiveSheet();
+        $sheet = $this->loadXlsxBytes($bytes)->getActiveSheet();
 
         // Label statis yang ditulis controller.
         $this->assertSame('Kartu Stok', $sheet->getCell('D7')->getValue());

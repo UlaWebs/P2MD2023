@@ -33,10 +33,12 @@ class PersediaanExcelTest extends BusinessTestCase
         ]);
         $this->makePersediaan($user->id, $idItem, ['kuantitas' => 100, 'harga_satuan' => 2500]);
 
-        $response = $this->actingAs($user)->get('/persediaan/excel/'.$idItem);
+        [$response, $bytes] = $this->captureEchoedResponse(
+            fn () => $this->actingAs($user)->get('/persediaan/excel/'.$idItem)
+        );
         $response->assertOk();
 
-        $sheet = $this->loadXlsxFromResponse($response)->getActiveSheet();
+        $sheet = $this->loadXlsxBytes($bytes)->getActiveSheet();
 
         // Judul dan label tetap (tidak bergantung data).
         $this->assertSame('Kartu Stok', $sheet->getCell('B2')->getValue());

@@ -19,29 +19,39 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 trait ReadsXlsxResponse
 {
     /**
-     * Ambil byte mentah dari respons (mendukung streamed maupun biasa).
+     * Jalankan request yang controllernya menulis file langsung ke php://output
+     * (header() mentah + $writer->save('php://output')), sambil menangkap byte
+     * yang tersembur itu melalui output buffering kita sendiri.
+     *
+     * $request adalah closure yang mengembalikan TestResponse, mis.
+     *   fn () => $this->actingAs($user)->get('/persediaan/excel/'.$id)
+     *
+     * Mengembalikan array [TestResponse, string $bytes].
      */
-    protected function rawResponseBytes(TestResponse $response): string
+    protected function captureEchoedResponse(\Closure $request): array
     {
-        $content = $response->getContent();
-
-        if ($content === false || $content === '') {
-            // Fallback untuk StreamedResponse / output yang di-echo langsung.
-            ob_start();
-            $response->sendContent();
-            $content = (string) ob_get_clean();
+        ob_start();
+        try {
+            /** @var TestResponse $response */
+            $response = $request();
+            // Response Laravel biasanya kosong untuk pola ini, tapi bila ada
+            // konten di objek response, kirimkan juga agar ikut tertangkap.
+            $inResponse = $response->getContent();
+            if (is_string($inResponse) && $inResponse !== '') {
+                echo $inResponse;
+            }
+        } finally {
+            $echoed = (string) ob_get_clean();
         }
 
-        return $content;
+        return [$response, $echoed];
     }
 
     /**
      * Muat byte .xlsx menjadi objek Spreadsheet. Gagal (assertion) bila corrupt.
      */
-    protected function loadXlsxFromResponse(TestResponse $response): Spreadsheet
+    protected function loadXlsxBytes(string $bytes): Spreadsheet
     {
-        $bytes = $this->rawResponseBytes($response);
-
         $this->assertNotSame('', $bytes, 'Respons unduhan kosong (0 byte).');
         // Signature file .xlsx = arsip ZIP, diawali "PK\x03\x04".
         $this->assertStringStartsWith('PK', $bytes, 'Byte tidak berawalan signature ZIP/xlsx.');
