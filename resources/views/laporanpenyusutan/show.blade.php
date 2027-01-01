@@ -1,83 +1,65 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+    @endpush
 
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
+    @include('layouts.partials.report-toolbar', ['back' => route('laporanpenyusutan')])
 
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-body">
+                    @include('layouts.partials.report-header', ['reportTitle' => $title, 'periode' => null])
 
-                <a href="{{ route('laporanpenjualan') }}" class="btn btn-primary btn-icon-split btn-sm">
-                    <span class="text">Kembali</span>
-                </a>
-
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    {{-- <style>
-                        table,
-                        th,
-                        td {
-                            border: 1px solid black;
-                        }
-                    </style> --}}
-                    <table id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>Tanggal & Tahun</th>
-                                <th>Penyusutan</th>
-                                <th>Akumulasi Penyusutan</th>
-                                <th>Nilai Sisa</th>
-                            </tr>
-                        </thead>
-                        {{-- <tbody>
-                            <tr>
-                                <td>Harga Perolehan</td>
-                                <td colspan="3" align="right">{{ subtotal_perolehan }}</td>
-                            </tr>
-                            <tr>
-                                <td>{{ tgl_depresiasi_aset }}</td>
-                                <td>{{ nominal_depresiasi }}</td>
-                                <td>{{ nominal_depresiasi = nominal_depresiasi - nominal_depresiasi }}</td>
-                                <td align="right">{{ harga_perolehan - nominal_depresiasi }}</td>
-                            </tr>
-                        </tbody> --}}
-
-                        <tbody>
-                            @if ($data->isNotEmpty())
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0" width="100%">
+                            <thead class="table-light">
                                 <tr>
-                                    <td>Harga Perolehan</td>
-                                    <td colspan="3" align="right">
-                                        Rp. {{ number_format($data[0]->harga_perolehan, 2, ',', '.') }}</td>
+                                    <th>Bulan & Tahun</th>
+                                    <th class="text-end">Penyusutan</th>
+                                    <th class="text-end">Akumulasi Penyusutan</th>
+                                    <th class="text-end">Nilai Sisa</th>
                                 </tr>
-                                @php
-                                    $akumulasiPenyusutan = 0;
-                                    $hargaPerolehan = $data[0]->harga_perolehan;
-                                @endphp
-                                @foreach ($data as $item)
-                                    @php
-                                        $akumulasiPenyusutan += $item->nominal_depresiasi;
-                                        $nilaiSisa = $hargaPerolehan - $akumulasiPenyusutan;
-                                    @endphp
-                                    <tr>
-                                        <td>{{ \Carbon\Carbon::parse($item->tgl_depresiasi_aset)->format('Y - F') }}
-                                        </td>
-                                        <td align="center">Rp.
-                                            {{ number_format($item->nominal_depresiasi, 2, ',', '.') }}</td>
-                                        <td align="center">Rp. {{ number_format($akumulasiPenyusutan, 2, ',', '.') }}
-                                        </td>
-                                        <td align="right">Rp. {{ number_format($nilaiSisa, 2, ',', '.') }}</td>
+                            </thead>
+                            <tbody>
+                                @if ($data->isNotEmpty())
+                                    <tr class="table-light">
+                                        <td class="fw-bold">Harga Perolehan</td>
+                                        <td colspan="3" class="text-end fw-bold">
+                                            Rp. {{ number_format($data[0]->harga_perolehan, 2, ',', '.') }}</td>
                                     </tr>
-                                @endforeach
-                            @endif
-                        </tbody>
-                    </table>
+                                    @php
+                                        $akumulasiPenyusutan = 0;
+                                        $hargaPerolehan = $data[0]->harga_perolehan;
+                                    @endphp
+                                    @foreach ($data as $item)
+                                        @php
+                                            $akumulasiPenyusutan += $item->nominal_depresiasi;
+                                            $nilaiSisa = $hargaPerolehan - $akumulasiPenyusutan;
+                                        @endphp
+                                        <tr>
+                                            <td>{{ \Carbon\Carbon::parse($item->tgl_depresiasi_aset)->format('Y - F') }}</td>
+                                            <td class="text-end">Rp. {{ number_format($item->nominal_depresiasi, 2, ',', '.') }}</td>
+                                            <td class="text-end">Rp. {{ number_format($akumulasiPenyusutan, 2, ',', '.') }}</td>
+                                            <td class="text-end">Rp. {{ number_format($nilaiSisa, 2, ',', '.') }}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            Belum ada data penyusutan untuk aset ini.
+                                        </td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
-
     </div>
 </x-app-layout>

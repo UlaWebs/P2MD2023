@@ -1,99 +1,79 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+    @endpush
 
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
+    @include('layouts.partials.report-toolbar', ['back' => route('laporanproduksi')])
 
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
-                <a href="{{ route('laporanproduksi') }}" class="btn btn-primary btn-icon-split btn-sm">
-                    <span class="text">Kembali</span>
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        @php
-                        $total_bbb = 0;
-                        @endphp
+    @php
+        $total_bbb = collect($bbb)->sum('total_bbb');
+        $total_btk = collect($btk)->sum('total_biaya_tenaga_kerja');
+        $total_bop = collect($bop)->sum('total_bop');
+    @endphp
 
-                        @foreach ($bbb as $p)
-                        <tr>
-                            <td>{{ $p->nama_item }}</td>
-                            <td align="right">{{ number_format($p->total_bbb, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_bbb = $total_bbb + $p->total_bbb;
-                        @endphp
-                        @endforeach
-                        <tr>
-                            <td width="70%"><strong>Total Bahan Baku</strong></td>
-                            <td align="right">
-                                <strong>
-                                    {{ number_format($total_bbb, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                        </tr>
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-body">
+                    @include('layouts.partials.report-header', ['reportTitle' => $title, 'periode' => null])
 
-                        @php
-                        $total_btk = 0;
-                        @endphp
+                    <table class="table table-sm table-borderless report-table mb-0" width="100%">
+                        <tbody>
+                            <tr class="table-light">
+                                <th colspan="2">Bahan Baku</th>
+                            </tr>
+                            @foreach ($bbb as $p)
+                                <tr>
+                                    <td class="report-indent">{{ $p->nama_item }}</td>
+                                    <td class="text-end">{{ number_format($p->total_bbb, 2, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                            <tr class="border-top">
+                                <td class="fw-bold">Total Bahan Baku</td>
+                                <td class="text-end fw-bold">{{ number_format($total_bbb, 2, ',', '.') }}</td>
+                            </tr>
 
-                        @foreach ($btk as $p)
-                        <tr>
-                            <td>{{ $p->nama_pekerja }}</td>
-                            <td align="right">{{ number_format($p->total_biaya_tenaga_kerja, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_btk = $total_btk + $p->total_biaya_tenaga_kerja;
-                        @endphp
-                        @endforeach
-                        <tr>
-                            <td width="70%"><strong>Total Biaya Tenaga Kerja</strong></td>
-                            <td align="right">
-                                <strong>
-                                    {{ number_format($total_btk, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                        </tr>
+                            <tr class="table-light">
+                                <th colspan="2">Tenaga Kerja</th>
+                            </tr>
+                            @foreach ($btk as $p)
+                                <tr>
+                                    <td class="report-indent">{{ $p->nama_pekerja }}</td>
+                                    <td class="text-end">{{ number_format($p->total_biaya_tenaga_kerja, 2, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                            <tr class="border-top">
+                                <td class="fw-bold">Total Biaya Tenaga Kerja</td>
+                                <td class="text-end fw-bold">{{ number_format($total_btk, 2, ',', '.') }}</td>
+                            </tr>
 
-                        @php
-                        $total_bop = 0;
-                        @endphp
-
-                        @foreach ($bop as $p)
-                        <tr>
-                            <td>{{ $p->nama_item }}</td>
-                            <td align="right">{{ number_format($p->total_bop, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_bop = $total_bop + $p->total_bop;
-                        @endphp
-                        @endforeach
-
-                        <tr>
-                            <td width="50%"><strong>Total Biaya Overhead</strong></td>
-                            <td width="50%" align="right">
-                                <strong>
-                                    {{ number_format($total_bop, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td width="50%"><strong>Total Biaya Produksi</strong></td>
-                            <td width="50%" align="right">
-                                <strong>
-                                    {{ number_format($total_btk + $total_bbb + $total_bop, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                        </tr>
+                            <tr class="table-light">
+                                <th colspan="2">Overhead</th>
+                            </tr>
+                            @foreach ($bop as $p)
+                                <tr>
+                                    <td class="report-indent">{{ $p->nama_item }}</td>
+                                    <td class="text-end">{{ number_format($p->total_bop, 2, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                            <tr class="border-top">
+                                <td class="fw-bold">Total Biaya Overhead</td>
+                                <td class="text-end fw-bold">{{ number_format($total_bop, 2, ',', '.') }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light border-top border-2">
+                                <th class="fs-5">Total Biaya Produksi</th>
+                                <th class="text-end fs-5">{{ number_format($total_btk + $total_bbb + $total_bop, 2, ',', '.') }}</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
         </div>
-
     </div>
 </x-app-layout>
