@@ -1,131 +1,111 @@
 <x-app-layout>
-    <div class="container-fluid">
-        <!-- Alert success -->
-        @if ($message = Session::get('success'))
-            <div class="alert alert-success">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
+    @section('title')
+        {{ $title ?? 'Pelepasan Aset' }} (Edit)
+    @endsection
 
-        <!-- Alert success -->
-        @if ($message = Session::get('warning'))
-            <div class="alert alert-warning">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
+    @php
+        $kategoriAktif = old('kategori_pelepasan', $kategori_pelepasan);
+    @endphp
 
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 header-title text-primary">Edit Data Pelepasan Aset</h4>
-                        <div class="float-end">
-                            <a class="btn btn-primary waves-effect waves-light" href="{{ route('pelepasanaset') }}">
-                                Kembali
-                            </a>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Edit Data Pelepasan Aset</h4>
+                    <a href="{{ route('pelepasanaset') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('pelepasanaset.update') }}" method="post">
+                        @csrf
+                        <input type="hidden" name="id_pelepasan_aset" id="id_pelepasan_aset"
+                            value="{{ $id_pelepasan_aset }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_pelepasan_aset" class="form-label">Tanggal Pelepasan Aset <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_pelepasan_aset') is-invalid @enderror"
+                                        id="tgl_pelepasan_aset" name="tgl_pelepasan_aset" type="date"
+                                        value="{{ old('tgl_pelepasan_aset', $tgl_pelepasan_aset) }}">
+                                    @error('tgl_pelepasan_aset')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="kategori_pelepasan" class="form-label">Tipe Pelepasan <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('kategori_pelepasan') is-invalid @enderror"
+                                        name="kategori_pelepasan" id="kategori_pelepasan">
+                                        <option value="">-- Pilih Tipe--</option>
+                                        <option value="Penjualan" {{ $kategoriAktif == 'Penjualan' ? 'selected' : '' }}>Penjualan</option>
+                                        <option value="Pemusnahan" {{ $kategoriAktif == 'Pemusnahan' ? 'selected' : '' }}>Pemusnahan</option>
+                                    </select>
+                                    @error('kategori_pelepasan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Inventaris</label>
+                                    <input type="text" class="form-control"
+                                        value="{{ $nama_aset }} ({{ $kode_inventaris }})" readonly>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
-                        <!-- Akhir Display Error -->
 
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('pelepasanaset.update') }}" method="post">
-                            @csrf
-                            <input type="text" name="id_pelepasan_aset" id="id_pelepasan_aset"
-                                value="{{ $id_pelepasan_aset }}" hidden>
-
-                            <div class="mb-3"><label for="tgl_pelepasan_aset">Tanggal Pelepasan Aset</label>
-                                <input class="form-control form-control-solid" id="tgl_pelepasan_aset"
-                                    name="tgl_pelepasan_aset" type="date" placeholder="Contoh: Fulanah"
-                                    value="{{ $tgl_pelepasan_aset }}">
-                            </div>
-
-                            <div class="mb-3"><label for="kategori_pelepasan">Tipe Pelepasan</label>
-                                <select class="form-control form-control-solid" name="kategori_pelepasan"
-                                    id="kategori_pelepasan">
-                                    <option value="">-- Pilih Tipe--</option>
-                                    <option value="Penjualan"
-                                        {{ 'Penjualan' == $kategori_pelepasan ? 'selected' : '' }}>Penjualan</option>
-                                    <option value="Pemusnahan"
-                                        {{ 'Pemusnahan' == $kategori_pelepasan ? 'selected' : '' }}>Pemusnahan</option>
-                                </select>
-                            </div>
-
-                            <div class="mb-3"><label for="id_inventaris">Inventaris</label>
-                                <input type="text" class="form-control form-control-solid" type="text"
-                                    value="{{ $nama_aset }} ({{ $kode_inventaris }})" readonly>
-                            </div>
-
-                            @php
-                                if ($kategori_pelepasan == 'Penjualan') {
-                                    $display = 'block';
-                                } else {
-                                    $display = 'none';
-                                }
-                            @endphp
-
-
-                            <div style="display: {{ $display }};" id="per">
-                                <div class="mb-3"><label for="id_kas">Nama Kas</label>
-                                    <select class="form-control form-control-solid" name="id_kas" id="id_kas">
+                        {{-- Kas & nominal hanya untuk tipe Penjualan --}}
+                        <div class="row" id="per"
+                            style="display: {{ $kategoriAktif == 'Penjualan' ? 'flex' : 'none' }};">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_kas" class="form-label">Nama Kas</label>
+                                    <select class="form-select @error('id_kas') is-invalid @enderror" name="id_kas"
+                                        id="id_kas">
                                         <option value="">-- Pilih Nama Kas--</option>
                                         @foreach ($data_kas as $p)
                                             <option value="{{ $p->id_kas }}"
-                                                {{ $p->id_kas == $id_kas ? 'selected' : '' }}>{{ $p->nama_kas }}
-                                            </option>
+                                                {{ $p->id_kas == old('id_kas', $id_kas) ? 'selected' : '' }}>
+                                                {{ $p->nama_kas }}</option>
                                         @endforeach
                                     </select>
-                                </div>
-
-                                <div class="mb-3"><label for="nominal_pelepasan">Nominal Pelunasan</label>
-                                    <input class="form-control form-control-solid" id="nominal_pelepasan"
-                                        name="nominal_pelepasan" type="text" placeholder="Contoh: 10 000"
-                                        value="{{ $nominal_pelepasan }}">
+                                    @error('id_kas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
-                            <br>
-                            <!-- untuk tombol simpan -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nominal_pelepasan" class="form-label">Nominal Pelepasan</label>
+                                    <input class="form-control @error('nominal_pelepasan') is-invalid @enderror"
+                                        id="nominal_pelepasan" name="nominal_pelepasan" type="text"
+                                        value="{{ old('nominal_pelepasan', $nominal_pelepasan) }}">
+                                    @error('nominal_pelepasan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
 
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pelepasanaset') }}"
-                                role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pelepasanaset') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-
         </div>
     </div>
 
-    <script>
-        $('#kategori_pelepasan').change(
-            function() {
-                var kat = $('#kategori_pelepasan').val();
-                if (kat == 'Penjualan') {
-                    $('#per').css('display', 'block');
-                } else {
-                    $('#per').css('display', 'none');
-                }
-            }
-        );
-    </script>
+    @push('scripts')
+        <script>
+            $('#kategori_pelepasan').change(function() {
+                $('#per').css('display', $(this).val() == 'Penjualan' ? 'flex' : 'none');
+            });
+        </script>
+    @endpush
 </x-app-layout>
