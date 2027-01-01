@@ -1,7 +1,19 @@
-# Checklist Upgrade Laravel 10 → 11 (P2MD2023)
+# Checklist Upgrade Laravel 10 → 12 (P2MD2023)
 
-Status: **DRAFT (Fase 2 — belum ada baris versi yang diubah)**
-Target branch upgrade: `upgrade/laravel-11` (dibuat di Fase 3, bukan sekarang).
+Status: **Fase 3 — restrukturisasi selesai, menunggu `composer update` di lokal.**
+Target branch upgrade: `upgrade/laravel-12`.
+
+> Catatan keputusan (penting): semula direncanakan bertahap 10 → 11. Namun
+> `composer audit` menunjukkan seluruh cabang Laravel 11 (hingga 11.57.2, rilis
+> terakhir) tidak lagi menerima patch untuk puluhan advisory — termasuk
+> CVE-2026-142650 (SQL Injection di PostgreSQL Query Grammar) yang relevan
+> langsung dengan aplikasi ini (banyak DB::raw / query builder PostgreSQL).
+> Patch hanya tersedia di Laravel 12.67.0+. Karena itu target diubah menjadi
+> Laravel 12 (versi aman terbaru). Struktur skeleton L11 dan L12 identik, sehingga
+> restrukturisasi bootstrap/app.php, bootstrap/providers.php, dan penghapusan
+> Kernel/Handler yang sudah dibuat tetap berlaku tanpa perubahan.
+> TIDAK ada blok ignore-advisory: membungkam CVE yang tak akan ter-patch di 11.x
+> ditolak demi keamanan produksi.
 
 Legenda: `[ ]` belum · `[~]` perlu keputusan · `[x]` selesai
 
@@ -9,7 +21,11 @@ Legenda: `[ ]` belum · `[~]` perlu keputusan · `[x]` selesai
 
 ## 1. Platform & constraint `composer.json`
 
-- [ ] `php` → `^8.2` (Laravel 11 minimum PHP 8.2; sandbox punya 8.2/8.3/8.4).
+- [x] `php` → `^8.2` (Laravel 11/12 minimum PHP 8.2; lokal 8.4.24).
+- [x] `laravel/framework` → `^12.0` (audit mengarahkan ke versi aman ≥ 12.67.0).
+- [x] `laravel/sanctum` → `^4.0`; `laravel/breeze` → `^2.3`; `collision` → `^8.6`;
+      `phpunit` → `^11.5.50` (menutup CVE-2026-24765); `sail` → `^1.41`;
+      `spatie/laravel-ignition` → `^2.9`.
 - [ ] `laravel/framework` → `^11.0`.
 - [ ] `laravel/sanctum` → `^4.0` (dari `^3.2`). **Breaking** — lihat §4.
 - [ ] `laravel/breeze` → `^2.0` (dev-time scaffolding; dari `^1.24`).
