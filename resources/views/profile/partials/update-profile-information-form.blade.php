@@ -1,68 +1,64 @@
 <section>
     <div class="card-header">
-        <h2 class="m-0 font-weight-bold text-primary">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p>
-            {{ __("Update your account's profile information and email address.") }}
-        </p>
+        <h4 class="header-title mb-1">{{ __('Profile Information') }}</h4>
+        <p class="text-muted mb-0">{{ __("Update your account's profile information and email address.") }}</p>
     </div>
 
     <div class="card-body">
-    <form id="send-verification" method="post" action="{{ route('verification.send') }}">
-        @csrf
-    </form>
+        <form id="send-verification" method="post" action="{{ route('verification.send') }}">
+            @csrf
+        </form>
 
-    <form method="post" action="{{ route('profile.update') }}">
-        @csrf
-        @method('patch')
+        @if (session('status') === 'profile-updated')
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <i class="mdi mdi-check-all me-1"></i> {{ __('Saved.') }}
+            </div>
+        @endif
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="form-control" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
+        <form method="post" action="{{ route('profile.update') }}">
+            @csrf
+            @method('patch')
 
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="form-control" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
-
-            @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-gray-800 dark:text-gray-200">
-                        {{ __('Your email address is unverified.') }}
-
-                        <button form="send-verification" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
-
-                    @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600 dark:text-green-400">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
-                    @endif
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <x-input-label for="name" :value="__('Name')" />
+                        <x-text-input id="name" name="name" type="text" :value="old('name', $user->name)" required
+                            autofocus autocomplete="name" />
+                        <x-input-error :messages="$errors->get('name')" />
+                    </div>
                 </div>
-            @endif
-        </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <x-input-label for="email" :value="__('Email')" />
+                        <x-text-input id="email" name="email" type="email" :value="old('email', $user->email)" required
+                            autocomplete="username" />
+                        <x-input-error :messages="$errors->get('email')" />
 
-        <div>
-            <x-primary-button><i
-                    class="fas fa-download fa-sm text-white-50"></i>
-                    {{ __('Save') }}</x-primary-button>
+                        @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !$user->hasVerifiedEmail())
+                            <div class="mt-2">
+                                <p class="text-muted mb-1">
+                                    {{ __('Your email address is unverified.') }}
+                                    <button form="send-verification" class="btn btn-link btn-sm p-0 align-baseline">
+                                        {{ __('Click here to re-send the verification email.') }}
+                                    </button>
+                                </p>
 
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
-                >{{ __('Saved.') }}</p>
-            @endif
-        </div>
-    </form>
+                                @if (session('status') === 'verification-link-sent')
+                                    <p class="text-success mb-0">
+                                        {{ __('A new verification link has been sent to your email address.') }}
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <x-primary-button>
+                <i class="mdi mdi-content-save me-1"></i> {{ __('Save') }}
+            </x-primary-button>
+        </form>
     </div>
 </section>
