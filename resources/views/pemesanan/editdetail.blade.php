@@ -1,105 +1,123 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
-
-        <!-- Alert success -->
-        @if ($message = Session::get('success'))
-        <div class="alert alert-success">
-            <p>{{ $message }}</p>
-        </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <!-- Alert success -->
-        @if ($message = Session::get('warning'))
-        <div class="alert alert-warning">
-            <p>{{ $message }}</p>
-        </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h4 class="m-0 font-weight-bold text-primary">Ubah Detail Data</h4>
-
-                <div class="float-end">
-                        <a class="btn btn-primary waves-effect waves-light" href="{{route('pemesanan')}}"> Kembali </a>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Ubah Detail Data</h4>
+                    <a href="{{ url('/pemesanan/detail/' . $id_pemesanan_header) }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
-            </div>
-            <div class="card-body">
-
-                <form action="{{ route('pemesanan.updatedetail') }}" method="post">
-                    @csrf
-                    <input type="hidden" name="id_pemesanan_detail" id="id_pemesanan_detail" value="{{ $id_pemesanan_detail }}">
-                    <input type="hidden" name="id_pemesanan_header" id="id_pemesanan_header" value="{{ $id_pemesanan_header }}">
-                    <div class="mb-3"><label for="id_item">Item</label>
-                        <select class="form-control form-control-solid" name="id_item" id="id_item">
-                            <option value="">-- Pilih Nama Item--</option>
-                            @foreach ($data_item as $p)
-                            <option value="{{ $p->id_item }}" {{$p->id_item == $id_item  ? 'selected' : ''}}>{{ $p->jenis_item }} - {{ $p->nama_item }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="mb-3"><label for="kuantitas">Kuantitas</label>
-                        <input class="form-control form-control-solid" id="kuantitas" name="kuantitas" type="textbox" placeholder="Contoh: 1" value="{{ $kuantitas }}">
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="satuan" class="form-label">Satuan</label>
-                        <select class="form-control form-control-solid" name="id_item_satuan" id="id_item_satuan">
-                        @foreach ($data_satuan as $p)
-                            <option value="{{ $p->id_item_satuan }}" {{$p->id_item_satuan == $id_item_satuan  ? 'selected' : ''}}>{{ $p->satuan }}</option>
-                        @endforeach
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="ppn" class="form-label">Apakah Termasuk PPN?</label>
-                        <select class="form-control form-control-solid" name="ppn" id="ppn">
-                            <option value="t">Ya</option>
-                            <option value="f">Tidak</option>
-                        </select>
+                <div class="card-body">
+                    <form action="{{ route('pemesanan.updatedetail') }}" method="post">
+                        @csrf
+                        <input type="hidden" name="id_pemesanan_detail" id="id_pemesanan_detail"
+                            value="{{ $id_pemesanan_detail }}">
+                        <input type="hidden" name="id_pemesanan_header" id="id_pemesanan_header"
+                            value="{{ $id_pemesanan_header }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_item" class="form-label">Item <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_item') is-invalid @enderror" name="id_item"
+                                        id="id_item">
+                                        <option value="">-- Pilih Nama Item--</option>
+                                        @foreach ($data_item as $p)
+                                            <option value="{{ $p->id_item }}"
+                                                {{ $p->id_item == old('id_item', $id_item) ? 'selected' : '' }}>
+                                                {{ $p->jenis_item }} - {{ $p->nama_item }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_item')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="kuantitas" class="form-label">Kuantitas <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('kuantitas') is-invalid @enderror" id="kuantitas"
+                                        name="kuantitas" type="text" value="{{ old('kuantitas', $kuantitas) }}">
+                                    @error('kuantitas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="id_item_satuan" class="form-label">Satuan <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_item_satuan') is-invalid @enderror"
+                                        name="id_item_satuan" id="id_item_satuan">
+                                        @foreach ($data_satuan as $p)
+                                            <option value="{{ $p->id_item_satuan }}"
+                                                {{ $p->id_item_satuan == old('id_item_satuan', $id_item_satuan) ? 'selected' : '' }}>
+                                                {{ $p->satuan }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_item_satuan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="ppn" class="form-label">Termasuk PPN?</label>
+                                    <select class="form-select" name="ppn" id="ppn">
+                                        <option value="t">Ya</option>
+                                        <option value="f">Tidak</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="harga_satuan" class="form-label">Harga Satuan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('harga_satuan') is-invalid @enderror"
+                                        id="harga_satuan" name="harga_satuan" type="text"
+                                        value="{{ old('harga_satuan', $harga_satuan) }}">
+                                    @error('harga_satuan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
-                    <div class="mb-3"><label for="harga_satuan">Harga Satuan</label>
-                        <input class="form-control form-control-solid" id="harga_satuan" name="harga_satuan" type="text" placeholder="Contoh: 10 000" value="{{ $harga_satuan }}">
-                    </div>
-
-                    <br>
-                    <!-- untuk tombol simpan -->
-
-                    <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                    <!-- untuk tombol batal simpan -->
-                    <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pemesanan/detail/'.$id_pemesanan_header) }}" role="button">Batal</a>
-
-                </form>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pemesanan/detail/' . $id_pemesanan_header) }}"
+                                role="button">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-
     </div>
-    <script>
-        $("#id_item").change(function(){
-       var id_item = $(this).val();
-       var sel_satuan=$("#id_item_satuan");
-       var url = '{{route("item.getsatuan",":id")}}';
-       url=url.replace(':id',id_item)
-       $.ajax({
-       url:url,
-       type:"get",
-       dataType:"json",
-       success:function(result){
-        sel_satuan.empty();
-        $.each(result,function(key,value){
-        sel_satuan.append('<option value = "'+value.id_item_satuan+'">'+value.satuan+'</option>');
-        });
-       }
-       });
-        });
-    </script>
+
+    @push('scripts')
+        <script>
+            $("#id_item").change(function() {
+                var id_item = $(this).val();
+                var sel_satuan = $("#id_item_satuan");
+                var url = '{{ route('item.getsatuan', ':id') }}';
+                url = url.replace(':id', id_item)
+                $.ajax({
+                    url: url,
+                    type: "get",
+                    dataType: "json",
+                    success: function(result) {
+                        sel_satuan.empty();
+                        $.each(result, function(key, value) {
+                            sel_satuan.append('<option value = "' + value.id_item_satuan + '">' +
+                                value.satuan + '</option>');
+                        });
+                    }
+                });
+            });
+        </script>
+    @endpush
 </x-app-layout>
