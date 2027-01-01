@@ -1,99 +1,101 @@
 <x-app-layout>
-    <div class="container-fluid">
+    @section('title')
+        {{ $title ?? 'Pembayaran Upah' }}
+    @endsection
 
-        <!-- Page Heading -->
-        <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-        </div>
-
-        <!-- Content Row -->
-
-        <div class="row">
-
-            <!-- Area Chart -->
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 font-weight-bold text-primary">Pembayaran Upah</h4>
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Pembayaran Upah</h4>
+                    <a href="{{ url('/pembayaranupah') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('pembayaranupah.store') }}" method="post">
+                        @csrf
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_pembayaran" class="form-label">Tanggal Pembayaran <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_pembayaran') is-invalid @enderror"
+                                        id="tgl_pembayaran" name="tgl_pembayaran" type="date"
+                                        value="{{ old('tgl_pembayaran') }}">
+                                    @error('tgl_pembayaran')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keterangan" class="form-label">Keterangan</label>
+                                    <input class="form-control @error('keterangan') is-invalid @enderror" id="keterangan"
+                                        name="keterangan" type="text" placeholder="Contoh: Pembayaran Upah Fulanah"
+                                        value="{{ old('keterangan') }}">
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_produksi_detail_tenaga_kerja" class="form-label">Produksi Detail Tenaga Kerja <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_produksi_detail_tenaga_kerja') is-invalid @enderror"
+                                        name="id_produksi_detail_tenaga_kerja" id="id_produksi_detail_tenaga_kerja">
+                                        <option value="">-- Pilih No Produksi / Tenaga Kerja --</option>
+                                        @foreach ($produksi_detail_tenaga_kerja as $p)
+                                            <option value="{{ $p->id_produksi_detail_tenaga_kerja }}"
+                                                {{ old('id_produksi_detail_tenaga_kerja') == $p->id_produksi_detail_tenaga_kerja ? 'selected' : '' }}>
+                                                {{ $p->no_produksi }} - @currency($p->biaya_tenaga_kerja) -
+                                                {{ $p->nama_pekerja }} - {{ $p->tgl_produksi }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_produksi_detail_tenaga_kerja')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_kas" class="form-label">Kas <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_kas') is-invalid @enderror" name="id_kas"
+                                        id="id_kas">
+                                        <option value="">-- Pilih Kas --</option>
+                                        @foreach ($kas as $p)
+                                            <option value="{{ $p->id_kas }}"
+                                                {{ old('id_kas') == $p->id_kas ? 'selected' : '' }}>
+                                                {{ $p->nama_kas }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_kas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nominal" class="form-label">Nominal <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('nominal') is-invalid @enderror" id="nominal"
+                                        name="nominal" type="number" placeholder="Contoh: 80000"
+                                        value="{{ old('nominal') }}">
+                                    @error('nominal')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
-                        @endif
-                        <!-- Akhir Display Error -->
 
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('pembayaranupah.store') }}" method="post">
-                            @csrf
-                            <div class="mb-3"><label for="tgl_pembayaran">Tanggal Pembayaran</label>
-                                <input class="form-control form-control-solid" id="tgl_pembayaran" name="tgl_pembayaran"
-                                    type="date" placeholder="Contoh: Fulanah" value="{{ old('tgl_pembayaran') }}">
-                            </div>
-
-                            <div class="mb-3"><label for="keterangan">Keterangan</label>
-                                <input class="form-control form-control-solid" id="keterangan" name="keterangan"
-                                    type="textbox" placeholder="Contoh: Pembayaran Upah Faulanah"
-                                    value="{{ old('keterangan') }}">
-                            </div>
-
-                            <div class="mb-3"><label for="id_produksi_detail_tenaga_kerja">Produksi Detail Tenaga
-                                    Kerja</label>
-                                <select class="form-control form-control-solid" name="id_produksi_detail_tenaga_kerja"
-                                    id="id_produksi_detail_tenaga_kerja">
-                                    <option value="">-- Pilih No Produksi / Tenaga Kerja --</option>
-                                    @foreach ($produksi_detail_tenaga_kerja as $p)
-                                    <option value="{{ $p->id_produksi_detail_tenaga_kerja }}">{{ $p->no_produksi }} -
-                                        @currency($p->biaya_tenaga_kerja) - {{ $p->nama_pekerja }} -
-                                        {{ $p->tgl_produksi }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="mb-3"><label for="id_kas">Kas</label>
-                                <select class="form-control form-control-solid" name="id_kas" id="id_kas">
-                                    <option value="">-- Pilih Kas --</option>
-                                    @foreach ($kas as $p)
-                                    <option value="{{ $p->id_kas }}">{{ $p->nama_kas }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="mb-3"><label for="nominal">Nominal</label>
-                                <input class="form-control form-control-solid" id="nominal" name="nominal" type="number"
-                                    placeholder="Contoh: 80 000" value="{{ old('nominal') }}">
-                            </div>
-
-                            <br>
-                            <!-- untuk tombol simpan -->
-
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pembayaranupah') }}"
-                                role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pembayaranupah') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-
         </div>
-
-
-        <!-- /.container-fluid -->
     </div>
 </x-app-layout>
