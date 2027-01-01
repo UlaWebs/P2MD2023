@@ -3,15 +3,15 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * Safety-net Fase 2 — Otorisasi & proteksi middleware.
  *
  * Fokus: memastikan perilaku auth/guest/verified yang SUDAH ADA di Laravel 10
- * tidak berubah setelah upgrade ke Laravel 11. Test ini sengaja TIDAK menyentuh
+ * tidak berubah setelah upgrade ke Laravel 12. Test ini sengaja TIDAK menyentuh
  * tabel bisnis (akun, pelanggan, dll.) sehingga bisa berjalan di SQLite in-memory
  * tanpa dump skema PostgreSQL.
  *
@@ -46,7 +46,7 @@ class AccessControlTest extends TestCase
         // efektif tidak aktif dan halaman tetap tampil (200).
         //
         // Test ini MENGUNCI perilaku nyata Laravel 10 tersebut sebagai baseline.
-        // Jika setelah upgrade ke Laravel 11 perilaku ini berubah (mis. menjadi
+        // Jika setelah upgrade ke Laravel 12 perilaku ini berubah (mis. menjadi
         // redirect), test akan merah dan memberi sinyal regresi yang harus ditinjau.
         $this->assertNotInstanceOf(
             \Illuminate\Contracts\Auth\MustVerifyEmail::class,
@@ -62,9 +62,7 @@ class AccessControlTest extends TestCase
         $this->get('/')->assertRedirect('login');
     }
 
-    /**
-     * @dataProvider guestProtectedRoutes
-     */
+    #[DataProvider('guestProtectedRoutes')]
     public function test_guest_cannot_access_protected_business_routes(string $uri): void
     {
         $this->get($uri)->assertRedirect('/login');
