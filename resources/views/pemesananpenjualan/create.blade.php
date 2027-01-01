@@ -1,74 +1,82 @@
 <x-app-layout>
-    <div class="container-fluid">
+    @section('title')
+        {{ $title ?? 'Pemesanan Penjualan' }}
+    @endsection
 
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 header-title text-primary">Tambah Data Pemesanan</h4>
-
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Tambah Data Pemesanan</h4>
+                    <a href="{{ url('/pemesananpenjualan') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('pemesananpenjualan.store') }}" method="post">
+                        @csrf
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_pemesanan" class="form-label">Tanggal Pemesanan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_pemesanan') is-invalid @enderror"
+                                        id="tgl_pemesanan" name="tgl_pemesanan" type="date"
+                                        value="{{ old('tgl_pemesanan') }}">
+                                    @error('tgl_pemesanan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        @endif
-                        <!-- Akhir Display Error -->
-
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('pemesananpenjualan.store') }}" method="post">
-                            @csrf
-                            <div class="mb-3"><label for="tgl_pemesanan">Tanggal Pemesanan</label>
-                                <input class="form-control form-control-solid" id="tgl_pemesanan" name="tgl_pemesanan"
-                                    type="date" placeholder="Contoh: Fulanah" value="{{ old('tgl_pemesanan') }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_jatuh_tempo" class="form-label">Tanggal Jatuh Tempo <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_jatuh_tempo') is-invalid @enderror"
+                                        id="tgl_jatuh_tempo" name="tgl_jatuh_tempo" type="date"
+                                        value="{{ old('tgl_jatuh_tempo') }}">
+                                    @error('tgl_jatuh_tempo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="keterangan">Keterangan</label>
-                                <input class="form-control form-control-solid" id="keterangan" name="keterangan"
-                                    type="textbox" placeholder="Contoh: Pemesanan Penjualan dari ..."
-                                    value="{{ old('keterangan') }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keterangan" class="form-label">Keterangan</label>
+                                    <input class="form-control @error('keterangan') is-invalid @enderror" id="keterangan"
+                                        name="keterangan" type="text" placeholder="Contoh: Pemesanan Penjualan dari ..."
+                                        value="{{ old('keterangan') }}">
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="id_pelanggan">Nama Pelanggan</label>
-                                <select class="form-control form-control-solid" name="id_pelanggan" id="id_pelanggan">
-                                    <option value="">-- Pilih Nama Pelanggan --</option>
-                                    @foreach ($data as $p)
-                                        <option value="{{ $p->id_pelanggan }}">{{ $p->nama_pelanggan }}</option>
-                                    @endforeach
-                                </select>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_pelanggan" class="form-label">Nama Pelanggan <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_pelanggan') is-invalid @enderror"
+                                        name="id_pelanggan" id="id_pelanggan">
+                                        <option value="">-- Pilih Nama Pelanggan --</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_pelanggan }}"
+                                                {{ old('id_pelanggan') == $p->id_pelanggan ? 'selected' : '' }}>
+                                                {{ $p->nama_pelanggan }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_pelanggan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
+                        </div>
 
-                            <div class="mb-3"><label for="tgl_jatuh_tempo">Tanggal Jatuh Tempo</label>
-                                <input class="form-control form-control-solid" id="tgl_jatuh_tempo"
-                                    name="tgl_jatuh_tempo" type="date" placeholder="Contoh: Fulanah"
-                                    value="{{ old('tgl_jatuh_tempo') }}">
-                            </div>
-
-                            <br>
-                            <!-- untuk tombol simpan -->
-
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pemesananpenjualan') }}"
-                                role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pemesananpenjualan') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-
         </div>
     </div>
 </x-app-layout>
