@@ -15,7 +15,7 @@
                 </div>
 
                 <!-- item-->
-                <a href="contacts-profile.html" class="dropdown-item notify-item">
+                <a href="{{ route('profile.edit') }}" class="dropdown-item notify-item">
                     <i class="fe-user"></i>
                     <span>My Account</span>
                 </a>
@@ -23,10 +23,13 @@
                 <div class="dropdown-divider"></div>
 
                 <!-- item-->
-                <a href="{{ url('logout') }}" class="dropdown-item notify-item">
-                    <i class="fe-log-out"></i>
-                    <span>Logout</span>
-                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="dropdown-item notify-item">
+                        <i class="fe-log-out"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
 
             </div>
         </li>
@@ -43,18 +46,18 @@
     <div class="logo-box">
         <a href="{{ route('dashboard') }}" class="logo logo-light text-center">
             <span class="logo-sm">
-                <img src="{{ asset('src/assets/images/logo-black2.png') }}" alt="" height="22">
+                <img src="{{ asset('src/assets/images/logo-sm.png') }}" alt="Wonderful Rotan" height="22">
             </span>
             <span class="logo-lg">
-                <img src="{{ asset('src/assets/images/logo-white2.png') }}" alt="" height="45">
+                <img src="{{ asset('src/assets/images/logo-white.png') }}" alt="Wonderful Rotan" height="40">
             </span>
         </a>
         <a href="{{ route('dashboard') }}" class="logo logo-dark text-center">
             <span class="logo-sm">
-                <img src="{{ asset('src/assets/images/logo-black2.png') }}" alt="" height="22">
+                <img src="{{ asset('src/assets/images/logo-sm.png') }}" alt="Wonderful Rotan" height="22">
             </span>
             <span class="logo-lg">
-                <img src="{{ asset('src/assets/images/logo-black2.png') }}" alt="" height="45">
+                <img src="{{ asset('src/assets/images/logo-black.png') }}" alt="Wonderful Rotan" height="40">
             </span>
         </a>
     </div>

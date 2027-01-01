@@ -4,15 +4,15 @@
 <head>
 
     <meta charset="utf-8" />
-    <title>Dashboard | Wonderfull Rotan</title>
+    <title>@yield('title', 'Dashboard') | {{ config('app.name', 'Wonderful Rotan') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta content="Aplikasi Perhitungan Harga Pokok Produksi UMKM Wonderful Rotan" name="description" />
     <meta content="Coderthemes" name="author" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('src/assets/images/favicon.ico') }}">
     <script src="{{ asset('src/assets/libs/jquery/jquery.min.js') }}"></script>
-    @yield('css')
 
     <!-- App css -->
     <link href="{{ asset('src/assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style" />
@@ -20,6 +20,9 @@
     <!-- icons -->
     <link href="{{ asset('src/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
 
+    <!-- Page level & third-party css -->
+    @yield('css')
+    @stack('styles')
 
 </head>
 
@@ -51,6 +54,8 @@
                 <!-- Start Content-->
                 <div class="container-fluid">
 
+                    @include('layouts.partials.flash')
+
                     {{ $slot }}
 
                 </div> <!-- container-fluid -->
@@ -64,13 +69,11 @@
                         <div class="col-md-6">
                             <script>
                                 document.write(new Date().getFullYear())
-                            </script> &copy; Adminto theme by <a href="">Coderthemes</a>
+                            </script> &copy; {{ config('app.name', 'Wonderful Rotan') }}
                         </div>
                         <div class="col-md-6">
                             <div class="text-md-end footer-links d-none d-sm-block">
-                                <a href="javascript:void(0);">About Us</a>
-                                <a href="javascript:void(0);">Help</a>
-                                <a href="javascript:void(0);">Contact Us</a>
+                                Aplikasi Perhitungan Harga Pokok Produksi
                             </div>
                         </div>
                     </div>
@@ -126,12 +129,12 @@
                         <h6 class="fw-medium font-14 mt-4 mb-2 pb-1">Width</h6>
                         <div class="form-check form-switch mb-1">
                             <input type="checkbox" class="form-check-input" name="layout-size" value="fluid"
-                                id="fluid" checked />
+                                id="fluid-check" checked />
                             <label class="form-check-label" for="fluid-check">Fluid</label>
                         </div>
                         <div class="form-check form-switch mb-1">
                             <input type="checkbox" class="form-check-input" name="layout-size" value="boxed"
-                                id="boxed" />
+                                id="boxed-check" />
                             <label class="form-check-label" for="boxed-check">Boxed</label>
                         </div>
 
@@ -155,25 +158,25 @@
 
                         <div class="form-check form-switch mb-1">
                             <input type="checkbox" class="form-check-input" name="leftbar-color" value="light"
-                                id="light" />
+                                id="light-check" />
                             <label class="form-check-label" for="light-check">Light</label>
                         </div>
 
                         <div class="form-check form-switch mb-1">
                             <input type="checkbox" class="form-check-input" name="leftbar-color" value="dark"
-                                id="dark" checked />
+                                id="dark-check" checked />
                             <label class="form-check-label" for="dark-check">Dark</label>
                         </div>
 
                         <div class="form-check form-switch mb-1">
                             <input type="checkbox" class="form-check-input" name="leftbar-color" value="brand"
-                                id="brand" />
+                                id="brand-check" />
                             <label class="form-check-label" for="brand-check">Brand</label>
                         </div>
 
                         <div class="form-check form-switch mb-3">
                             <input type="checkbox" class="form-check-input" name="leftbar-color" value="gradient"
-                                id="gradient" />
+                                id="gradient-check" />
                             <label class="form-check-label" for="gradient-check">Gradient</label>
                         </div>
 
@@ -227,8 +230,6 @@
 
                         <div class="d-grid mt-4">
                             <button class="btn btn-primary" id="resetBtn">Reset to Default</button>
-                            <a href="https://1.envato.market/admintoadmin" class="btn btn-danger mt-3"
-                                target="_blank"><i class="mdi mdi-basket me-1"></i> Purchase Now</a>
                         </div>
 
                     </div>
@@ -252,6 +253,7 @@
     <script src="{{ asset('src/assets/libs/feather-icons/feather.min.js') }}"></script>
 
     @yield('scripts')
+    @stack('scripts')
 
     <!-- App js-->
     <script src="{{ asset('src/assets/js/app.min.js') }}"></script>

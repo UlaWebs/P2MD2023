@@ -2,39 +2,72 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <title>@yield('title', 'Masuk') | {{ config('app.name', 'Wonderful Rotan') }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta content="Aplikasi Perhitungan Harga Pokok Produksi UMKM Wonderful Rotan" name="description" />
+    <meta content="Coderthemes" name="author" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="{{ asset('src/assets/images/favicon.ico') }}">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <!-- App css -->
+    <link href="{{ asset('src/assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style" />
 
-    <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- icons -->
+    <link href="{{ asset('src/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
 </head>
 
-<body class="font-sans text-gray-900 antialiased">
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
-        <div>
-            <!-- <a href="/">
-                <center><img src="{{ asset('src/assets/images/logo-white.png') }}" class="w-40 h-45" /></center><br>
-            </a>
-            <p>
-                <center>Aplikasi Perhitungan</center>
-            </p>
-            <p>
-                <center>Harga Pokok Produksi</center>
-            </p> -->
-        </div>
+<body class="authentication-bg" data-layout-color="light">
 
-        <div
-            class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden sm:rounded-lg">
-            {{ $slot }}
+    <div class="account-pages pt-2 pt-sm-5 pb-4 pb-sm-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-xxl-4 col-lg-5">
+                    <div class="card">
+
+                        <!-- Logo -->
+                        <div class="card-header pt-4 pb-4 text-center bg-primary">
+                            <a href="{{ url('/') }}">
+                                <span><img src="{{ asset('src/assets/images/logo-white.png') }}" alt="{{ config('app.name') }}" height="40"></span>
+                            </a>
+                        </div>
+
+                        <div class="card-body p-4">
+                            {{ $slot }}
+                        </div> <!-- end card-body -->
+                    </div>
+                    <!-- end card -->
+
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">&copy;
+                                <script>document.write(new Date().getFullYear())</script>
+                                {{ config('app.name', 'Wonderful Rotan') }}
+                            </p>
+                        </div> <!-- end col -->
+                    </div>
+                    <!-- end row -->
+
+                </div> <!-- end col -->
+            </div>
+            <!-- end row -->
         </div>
+        <!-- end container -->
     </div>
+    <!-- end page -->
+
+    <!-- Vendor js -->
+    <script src="{{ asset('src/assets/libs/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('src/assets/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('src/assets/libs/simplebar/simplebar.min.js') }}"></script>
+    <script src="{{ asset('src/assets/libs/node-waves/waves.min.js') }}"></script>
+    <script src="{{ asset('src/assets/libs/feather-icons/feather.min.js') }}"></script>
+
+    <!-- App js -->
+    <script src="{{ asset('src/assets/js/app.min.js') }}"></script>
 </body>
 
 </html>
