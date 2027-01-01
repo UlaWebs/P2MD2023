@@ -51,15 +51,17 @@
                                             </a>
                                         </td>
                                         <td class="text-center">
-                                            <a href="{{ route('item.edit', $row->id_item) }}"
-                                                class="btn btn-sm btn-success" title="Ubah">
-                                                <i class="mdi mdi-pencil"></i>
-                                            </a>
-                                            <a onclick="deleteConfirm(this); return false;" href="#"
-                                                data-id="{{ $row->id_item }}" class="btn btn-sm btn-danger"
-                                                title="Hapus">
-                                                <i class="mdi mdi-trash-can-outline"></i>
-                                            </a>
+                                            <div class="d-flex justify-content-center gap-1 flex-nowrap">
+                                                <a href="{{ route('item.edit', $row->id_item) }}"
+                                                    class="btn btn-sm btn-success" title="Ubah">
+                                                    <i class="mdi mdi-pencil"></i>
+                                                </a>
+                                                <a onclick="deleteConfirm(this); return false;" href="#"
+                                                    data-id="{{ $row->id_item }}" class="btn btn-sm btn-danger"
+                                                    title="Hapus">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -31,15 +31,17 @@
                                     <tr>
                                         <td>{{ $row->nama_pekerja }}</td>
                                         <td class="text-center">
-                                            <a href="{{ route('pekerja.edit', $row->id_pekerja) }}"
-                                                class="btn btn-sm btn-success" title="Ubah">
-                                                <i class="mdi mdi-pencil"></i>
+                                            <div class="d-flex justify-content-center gap-1 flex-nowrap">
+                                                <a href="{{ route('pekerja.edit', $row->id_pekerja) }}"
+                                                    class="btn btn-sm btn-success" title="Ubah">
+                                                    <i class="mdi mdi-pencil"></i>
                                             </a>
-                                            <a onclick="deleteConfirm(this); return false;" href="#"
-                                                data-id="{{ $row->id_pekerja }}" class="btn btn-sm btn-danger"
-                                                title="Hapus">
-                                                <i class="mdi mdi-trash-can-outline"></i>
+                                                <a onclick="deleteConfirm(this); return false;" href="#"
+                                                    data-id="{{ $row->id_pekerja }}" class="btn btn-sm btn-danger"
+                                                    title="Hapus">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
                                             </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
