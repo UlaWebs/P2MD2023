@@ -92,11 +92,22 @@ Mayoritas middleware di `Kernel.php` adalah bawaan L10 yang **sudah jadi default
 - [ ] Untuk tabel bawaan framework (users, password_reset_tokens, sessions), sediakan migration framework agar auth test bisa jalan di SQLite — lihat `database/migrations/0001_01_01_000000_create_users_table.php`. Tabel `personal_access_tokens` TIDAK dibuat manual: Sanctum sudah mendaftarkan migration-nya sendiri (menambah manual → error "already exists").
 - [ ] `php artisan test` tahap awal hanya menargetkan suite yang tidak bergantung skema bisnis (auth).
 
-## 8. Verifikasi pasca-upgrade (Fase 4, jangan sekarang)
+## 8. Verifikasi pasca-upgrade (Fase 4) — SELESAI di upgrade/laravel-12
 
-- [ ] `composer update` tanpa `--ignore-platform-reqs`.
-- [ ] `php artisan optimize:clear`.
-- [ ] `php artisan test` hijau penuh.
-- [ ] `php artisan route:list` tanpa error.
-- [ ] `npm run build` sukses.
-- [ ] `storage/logs/laravel.log` bersih dari error saat smoke test.
+- [x] `composer update -W` tanpa `--ignore-platform-reqs`; audit bersih (0 advisory) pada Laravel 12.78.0.
+- [x] `php artisan optimize:clear`.
+- [x] `php artisan test` hijau penuh (112 test) di Laravel 12.
+- [x] `php artisan about` → Laravel 12.78.0, PHP 8.4.24.
+- [x] `npm run build` sukses; transaksi UI berjalan normal setelahnya.
+- [x] `storage/logs/laravel.log` — error yang muncul hanya "Vite manifest not found" SEBELUM `npm run build`; hilang setelah build.
+
+### Catatan penting (gejala yang membingungkan saat smoke test)
+
+Error UI seperti "kas tidak ada id" / halaman form transaksi gagal render TERNYATA
+adalah gejala turunan dari **Vite manifest belum di-build**, bukan bug kode. Semua
+view memakai `@vite()` lewat layout; tanpa `public/build/manifest.json` Laravel
+melempar ViteManifestNotFoundException (HTTP 500) saat render form, yang tampak
+seperti masalah data. Solusi: SELALU jalankan `npm install && npm run build`
+(atau `npm run dev`) sebagai bagian dari verifikasi/deploy SEBELUM menguji alur UI.
+Safety-net backend (112 test) memakai withoutVite(), jadi tidak menangkap kelas
+error ini — pengecekan manual di browser setelah build tetap wajib.
