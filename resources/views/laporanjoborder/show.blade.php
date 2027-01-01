@@ -1,204 +1,142 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+        <style>
+            @media print {
+                .joborder-sheet {
+                    page-break-after: always;
+                }
+            }
+        </style>
+    @endpush
 
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
+    @include('layouts.partials.report-toolbar', ['back' => route('laporanjoborder')])
 
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
+    @foreach ($header as $h)
+        @php
+            $kuantitas = 0;
+            $produk = [];
+            foreach ($output as $o) {
+                if ($h->id_produksi_header == $o->id_produksi_header) {
+                    $produk[] = $o;
+                    $kuantitas = $kuantitas + $o->kuantitas;
+                }
+            }
+            $rows_bbb = collect($bbb)->where('id_produksi_header', $h->id_produksi_header);
+            $rows_btk = collect($btk)->where('id_produksi_header', $h->id_produksi_header);
+            $rows_bop = collect($bop)->where('id_produksi_header', $h->id_produksi_header);
+            $sum_bbb = $rows_bbb->sum('total_bbb');
+            $sum_btk = $rows_btk->sum('total_biaya_tenaga_kerja');
+            $sum_bop = $rows_bop->sum('total_bop');
+            $sum_total = $sum_bbb + $sum_btk + $sum_bop;
+            // Cegah pembagian nol jika produksi belum punya output
+            $perUnit = fn($v) => $kuantitas > 0 ? $v / $kuantitas : 0;
+            $costGroups = [
+                ['Bahan Baku', $rows_bbb, 'nama_item', 'total_bbb', $sum_bbb],
+                ['Tenaga Kerja', $rows_btk, 'nama_pekerja', 'total_biaya_tenaga_kerja', $sum_btk],
+                ['Overhead Pabrik', $rows_bop, 'nama_item', 'total_bop', $sum_bop],
+            ];
+        @endphp
 
-                <a href="{{ route('laporanjoborder') }}" class="btn btn-primary btn-icon-split btn-sm">
-                    <span class="text">Kembali</span>
-                </a>
-
-            </div>
-
+        <div class="card joborder-sheet">
             <div class="card-body">
-                @foreach($header as $h)
-                <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                    <tr>
-                        <td width="20%">No Produksi</td>
-                        <td>{{$h->no_produksi}}</td>
-                    </tr>
+                @include('layouts.partials.report-header', ['reportTitle' => $title, 'periode' => null])
 
-                    @php $kuantitas=0;@endphp
-                    @foreach($output as $o)
-                    @if($h->id_produksi_header==$o->id_produksi_header)
-                    <tr>
-                        <td>Nama Produk</td>
-                        <td>{{$o->nama_item}}</td>
-                    </tr>
+                {{-- Identitas produksi --}}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <dl class="row mb-0">
+                            <dt class="col-5">No Produksi</dt>
+                            <dd class="col-7 mb-1">{{ $h->no_produksi }}</dd>
+                            @foreach ($produk as $o)
+                                <dt class="col-5">Nama Produk</dt>
+                                <dd class="col-7 mb-1">{{ $o->nama_item }}</dd>
+                                <dt class="col-5">Jumlah Unit Dibuat</dt>
+                                <dd class="col-7 mb-1">{{ $o->kuantitas }}</dd>
+                            @endforeach
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row mb-0">
+                            <dt class="col-5">Tanggal Mulai</dt>
+                            <dd class="col-7 mb-1">{{ $h->tgl_produksi }}</dd>
+                            <dt class="col-5">Tanggal Selesai</dt>
+                            <dd class="col-7 mb-1">{{ $h->tgl_selesai }}</dd>
+                        </dl>
+                    </div>
+                </div>
 
-                    <tr>
-                        <td>Jumlah Unit yang Dibuat</td>
-                        <td>{{$o->kuantitas}}</td>
-                    </tr>
-                    @php $kuantitas=$kuantitas+$o->kuantitas;@endphp
-                    @endif
-                    @endforeach
-
-                    <tr>
-                        <td>Tanggal Mulai</td>
-                        <td>{{$h->tgl_produksi}}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Tanggal Selesai</td>
-                        <td>{{$h->tgl_selesai}}</td>
-                    </tr>
-
-                    <tr>
-                        <td colspan="2">
-                            <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                <tr>
-                                    <td align="center">Biaya yang Dikeluarkan dan Dibebankan</td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <table width="100%">
-                                            <tr>
-                                                <td align="center" width="33%" valign="top">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td align="center" width="50%">Bahan Baku</td>
-                                                            <td align="center">Biaya</td>
-                                                        </tr>
-                                                        @php $sum_bbb=0;@endphp
-                                                        @foreach($bbb as $a)
-                                                        @if($h->id_produksi_header==$a->id_produksi_header)
-                                                        <tr>
-                                                            <td >{{$a->nama_item}}</td>
-                                                            <td align="right">{{$a->total_bbb}}</td>
-                                                        </tr>
-                                                        @php $sum_bbb=$sum_bbb+$a->total_bbb;@endphp
-                                                        @endif
-                                                        @endforeach
-                                                    </table> 
-                                                </td>
-
-                                                <td align="center" width="33%" valign="top">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td align="center" width="50%">Tenaga Kerja</td>
-                                                            <td align="center">Biaya</td>
-                                                        </tr>
-                                                        @php $sum_btk=0;@endphp
-                                                        @foreach($btk as $b)
-                                                        @if($h->id_produksi_header==$b->id_produksi_header)
-                                                        <tr>
-                                                            <td >{{$b->nama_pekerja}}</td>
-                                                            <td align="right">{{$b->total_biaya_tenaga_kerja}}</td>
-                                                        </tr>
-                                                        @php $sum_btk=$sum_btk+$b->total_biaya_tenaga_kerja;@endphp
-                                                        @endif
-                                                        @endforeach
-                                                    </table> 
-                                                </td>
-
-                                                <td align="center" width="34%" valign="top">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td align="center" width="50%">Overhead Pabrik</td>
-                                                            <td align="center">Biaya</td>
-                                                        </tr>
-                                                        @php $sum_bop=0;@endphp
-                                                        @foreach($bop as $c)
-                                                        @if($h->id_produksi_header==$c->id_produksi_header)
-                                                        <tr>
-                                                            <td >{{$c->nama_item}}</td>
-                                                            <td align="right">{{$c->total_bop}}</td>
-                                                        </tr>
-                                                        @php $sum_bop=$sum_bop+$c->total_bop;@endphp
-                                                        @endif
-                                                        @endforeach
-                                                    </table>
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                <td width="33%">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td width="50%">Total</td>
-                                                            <td align="right">{{$sum_bbb}}</td>
-                                                        </tr>
-                                                    </table>
-                                                </td>
-
-                                                <td width="33%">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td width="50%">Total</td>
-                                                            <td align="right">{{$sum_btk}}</td>
-                                                        </tr>
-                                                    </table>
-                                                </td>
-
-                                                <td width="33%">
-                                                    <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                                        <tr>
-                                                            <td width="50%">Total</td>
-                                                            <td align="right">{{$sum_bop}}</td>
-                                                        </tr>
-                                                    </table>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td align="center">Ringkasan Total Biaya dan Biaya Per Unit</td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <table class="table table-bordered table-responsive dt-responsive nowrap" id="responsive-datatable" width="100%">
-                                            <tr>
-                                                <td align="center"></td>
-                                                <td align="center" width="16%">Total Biaya</td>
-                                                <td align="center" width="17%">Biaya Per Unit</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td align="left">Biaya Bahan Baku</td>
-                                                <td align="right" width="16%">{{$sum_bbb}}</td>
-                                                <td align="right" width="17%">{{$sum_bbb/$kuantitas}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td align="left">Biaya Tenaga Kerja</td>
-                                                <td align="right" width="16%">{{$sum_btk}}</td>
-                                                <td align="right" width="17%">{{$sum_btk/$kuantitas}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td align="left">Biaya Overhead Pabrik</td>
-                                                <td align="right" width="16%">{{$sum_bop}}</td>
-                                                <td align="right" width="17%">{{$sum_bop/$kuantitas}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td align="left">Biaya Barang Jadi yang Diproduksi</td>
-                                                <td align="right" width="16%">{{$sum_bbb+$sum_btk+$sum_bop}}</td>
-                                                <td align="right" width="17%">{{($sum_bbb+$sum_btk+$sum_bop)/$kuantitas}}</td>
-                                            </tr>
-                                        </table>    
-                                    </td>
-                                </tr>
+                <h5 class="text-center mb-3">Biaya yang Dikeluarkan dan Dibebankan</h5>
+                <div class="row">
+                    @foreach ($costGroups as [$label, $rows, $nameField, $valueField, $sum])
+                        <div class="col-md-4">
+                            <table class="table table-sm table-bordered" width="100%">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>{{ $label }}</th>
+                                        <th class="text-end">Biaya</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($rows as $r)
+                                        <tr>
+                                            <td>{{ $r->{$nameField} }}</td>
+                                            <td class="text-end">{{ number_format($r->{$valueField}, 2, ',', '.') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <th>Total</th>
+                                        <th class="text-end">{{ number_format($sum, 2, ',', '.') }}</th>
+                                    </tr>
+                                </tfoot>
                             </table>
-                        </td> 
-                    </tr>
+                        </div>
+                    @endforeach
+                </div>
 
-                    
-                </table>
-                @endforeach
+                <h5 class="text-center mb-3">Ringkasan Total Biaya dan Biaya Per Unit</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0" width="100%">
+                        <thead class="table-light">
+                            <tr>
+                                <th></th>
+                                <th class="text-end" style="width: 20%;">Total Biaya</th>
+                                <th class="text-end" style="width: 20%;">Biaya Per Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Biaya Bahan Baku</td>
+                                <td class="text-end">{{ number_format($sum_bbb, 2, ',', '.') }}</td>
+                                <td class="text-end">{{ number_format($perUnit($sum_bbb), 2, ',', '.') }}</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Tenaga Kerja</td>
+                                <td class="text-end">{{ number_format($sum_btk, 2, ',', '.') }}</td>
+                                <td class="text-end">{{ number_format($perUnit($sum_btk), 2, ',', '.') }}</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Overhead Pabrik</td>
+                                <td class="text-end">{{ number_format($sum_bop, 2, ',', '.') }}</td>
+                                <td class="text-end">{{ number_format($perUnit($sum_bop), 2, ',', '.') }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <th>Biaya Barang Jadi yang Diproduksi</th>
+                                <th class="text-end">{{ number_format($sum_total, 2, ',', '.') }}</th>
+                                <th class="text-end">{{ number_format($perUnit($sum_total), 2, ',', '.') }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
-
-    </div>
+    @endforeach
 </x-app-layout>

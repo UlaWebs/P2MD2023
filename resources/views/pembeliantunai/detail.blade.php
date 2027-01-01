@@ -1,221 +1,217 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <!-- Alert success -->
-    @if ($message = Session::get('success'))
-    <div class="alert alert-success">
-        <p>{{ $message }}</p>
-    </div>
-    @endif
-    <!-- Akhir alert success -->
-
-    <!-- Alert success -->
-    @if ($message = Session::get('warning'))
-    <div class="alert alert-warning">
-        <p>{{ $message }}</p>
-    </div>
-    @endif
-    <!-- Akhir alert success -->
-
-    @if ($message = Session::get('error'))
-    <div class="alert alert-danger">
-        <p>{{ $message }}</p>
-    </div>
-    @endif
-
-    <!-- DataTales Example -->
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h3 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h3>
-            <div class="float-end">
-                <a class="btn btn-primary waves-effect waves-light" href="{{ route('pembeliantunai') }}"> Kembali </a>
-            </div>
-        </div>
-        <div class="card-body">
-
-            <div class="sub-header">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="float-start mt-3">
-                            <p class="m-t-10"><strong>No Pembelian Tunai : </strong> {{ $no_pembelian_tunai }}</p>
-                            <p class="m-t-10"><strong>Tanggal Pembelian Tunai : </strong> {{ $tanggal_pembelian_tunai }}
-                            </p>
-                            <p class="m-t-10"><strong>Keterangan : </strong> {{ $keterangan }}</p>
+    {{-- Info header transaksi --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Data {{ $title }}</h4>
+                    <a href="{{ route('pembeliantunai') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">No Pembelian Tunai</dt>
+                                <dd class="col-sm-7">{{ $no_pembelian_tunai }}</dd>
+                                <dt class="col-sm-5">Tanggal Pembelian</dt>
+                                <dd class="col-sm-7">{{ $tanggal_pembelian_tunai }}</dd>
+                                <dt class="col-sm-5">Keterangan</dt>
+                                <dd class="col-sm-7">{{ $keterangan }}</dd>
+                            </dl>
                         </div>
-                        <div class="float-end mt-3">
-                            <p class="m-t-10"><strong>Nama Supplier : </strong> {{ $nama_supplier }} </p>
-                            <p class="m-t-10"><strong>Nama Kas : </strong> {{ $nama_kas }} </p>
-                            <p class="m-t-10"><strong>No Faktur Pembelian: </strong> {{ $no_faktur_pembelian_tunai }}
-                            </p>
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">Nama Supplier</dt>
+                                <dd class="col-sm-7">{{ $nama_supplier }}</dd>
+                                <dt class="col-sm-5">Nama Kas</dt>
+                                <dd class="col-sm-7">{{ $nama_kas }}</dd>
+                                <dt class="col-sm-5">No Faktur Pembelian</dt>
+                                <dd class="col-sm-7">{{ $no_faktur_pembelian_tunai }}</dd>
+                            </dl>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <form action="{{ route('pembeliantunai.storedetail') }}" method="post">
-                @csrf
-                <input type="hidden" name="id_pembelian_tunai_header" id="id_pembelian_tunai_header"
-                    value="{{ $id_pembelian_tunai_header }}">
-                <input type="hidden" name="no_pembelian_tunai" id="no_pembelian_tunai"
-                    value="{{ $no_pembelian_tunai }}">
-                <input type="hidden" name="tanggal_pembelian_tunai" id="tanggal_pembelian_tunai"
-                    value="{{ $tanggal_pembelian_tunai }}">
-
-                <div class="mb-3"><label for="id_item">Item</label>
-                    <select class="form-control form-control-solid" name="id_item" id="id_item">
-                        <option value="">-- Pilih Nama Item--</option>
-                        @foreach ($data_item as $p)
-                        <option value="{{ $p->id_item }}">{{ $p->jenis_item }} - {{ $p->nama_item }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="mb-3"><label for="kuantitas">Kuantitas</label>
-                    <input class="form-control form-control-solid" id="kuantitas" name="kuantitas" type="textbox"
-                        placeholder="Contoh: 10" value="{{ old('kuantitas') }}">
-                </div>
-
-                <div class="mb-3">
-                    <label for="satuan" class="form-label">Satuan</label>
-                    <select class="form-control form-control-solid" name="id_item_satuan" id="id_item_satuan">
-                        <!-- json -->
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="ppn" class="form-label">Apakah Termasuk PPN?</label>
-                    <select class="form-control form-control-solid" name="ppn" id="ppn">
-                        <option value="t">Ya</option>
-                        <option value="f">Tidak</option>
-                    </select>
-                </div>
-
-                <div class="mb-3"><label for="harga_satuan">Harga Satuan</label>
-                    <input class="form-control form-control-solid" id="harga_satuan" name="harga_satuan" type="text"
-                        placeholder="Contoh: 10 000" value="{{ old('satuan') }}">
-                </div>
-
-                <br>
-                <!-- untuk tombol simpan -->
-
-                <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                <!-- untuk tombol batal simpan -->
-                <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pembeliantunai') }}" role="button">Batal</a>
-
-            </form>
-            <div class="table-responsive">
-
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
-                        <tr align="center">
-                            <th>Nama Item</th>
-                            <th>Kuantitas</th>
-                            <th>Satuan</th>
-                            <th>Harga Dasar</th>
-                            <th>PPN</th>
-                            <th>Harga Satuan</th>
-                            <th>Total</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-                        $total = 0;
-                        @endphp
-                        @foreach ($data as $row)
-                        <tr>
-                            <td>{{ $row->nama_item }}</td>
-                            <td align="center">{{ $row->kuantitas }}</td>
-                            <td align="center">{{ $row->satuan }}</td>
-                            <td align="right">@currency($row->base_price)</td>
-                            <td align="right">@currency($row->ppn)</td>
-                            <td align="right">@currency($row->base_price + $row->ppn)</td>
-                            <td align="right">@currency(($row->base_price + $row->ppn) * $row->kuantitas)</td>
-                            <td>
-                                <a onclick="deleteConfirm(this); return false;" href="#"
-                                    data-id="{{ $row->id_pembelian_tunai_detail }}" class="btn btn-danger btn-circle">
-                                    <i class="fas fa-trash"></i>
-                                </a>
-                            </td>
-                        </tr>
-                        @php
-                        $total = $total + ($row->base_price + $row->ppn) * $row->kuantitas;
-                        @endphp
-                        @endforeach
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="6">Total Pembelian</td>
-                            <td align="right">@currency($total)</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
         </div>
     </div>
-    <script>
-        $("#id_item").change(function() {
-            var id_item = $(this).val();
-            var sel_satuan = $("#id_item_satuan");
-            var url = '{{ route('item.getsatuan', ':id') }}';
-            url = url.replace(':id', id_item)
-            $.ajax({
-                url: url,
-                type: "get",
-                dataType: "json",
-                success: function(result) {
-                    sel_satuan.empty();
-                    $.each(result, function(key, value) {
-                        sel_satuan.append('<option value = "' + value.id_item_satuan + '">' +
-                            value.satuan + '</option>');
-                    });
-                }
-            });
-        });
-    </script>
 
-
-    <script>
-        function deleteConfirm(e) {
-            var tomboldelete = document.getElementById('btn-delete')
-            id = e.getAttribute('data-id');
-
-            var url3 = "{{ url('pembeliantunai/destroydetail/') }}";
-            var url4 = url3.concat("/", id);
-            tomboldelete.setAttribute("href", url4); //akan meload kontroller delete
-
-            var pesan = "Data dengan ID <b>"
-            var pesan2 = " </b>akan dihapus"
-            var res = id;
-            document.getElementById("xid").innerHTML = pesan.concat(res, pesan2);
-
-            var myModal = new bootstrap.Modal(document.getElementById('deleteModal'), {
-                keyboard: false
-            });
-
-            myModal.show();
-
-        }
-    </script>
-    <!-- Logout Delete Confirmation-->
-    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Apakah anda yakin?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
+    {{-- Form tambah detail item --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="header-title mb-0">Tambah Item</h4>
                 </div>
-                <div class="modal-body" id="xid"></div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a id="btn-delete" class="btn btn-danger" href="#">Hapus</a>
-
+                <div class="card-body">
+                    <form action="{{ route('pembeliantunai.storedetail') }}" method="post">
+                        @csrf
+                        <input type="hidden" name="id_pembelian_tunai_header" id="id_pembelian_tunai_header"
+                            value="{{ $id_pembelian_tunai_header }}">
+                        <input type="hidden" name="no_pembelian_tunai" id="no_pembelian_tunai"
+                            value="{{ $no_pembelian_tunai }}">
+                        <input type="hidden" name="tanggal_pembelian_tunai" id="tanggal_pembelian_tunai"
+                            value="{{ $tanggal_pembelian_tunai }}">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="id_item" class="form-label">Item <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_item') is-invalid @enderror" name="id_item"
+                                        id="id_item">
+                                        <option value="">-- Pilih Nama Item--</option>
+                                        @foreach ($data_item as $p)
+                                            <option value="{{ $p->id_item }}">{{ $p->jenis_item }} - {{ $p->nama_item }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_item')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="kuantitas" class="form-label">Kuantitas <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('kuantitas') is-invalid @enderror" id="kuantitas"
+                                        name="kuantitas" type="text" placeholder="Contoh: 10"
+                                        value="{{ old('kuantitas') }}">
+                                    @error('kuantitas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="id_item_satuan" class="form-label">Satuan <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_item_satuan') is-invalid @enderror"
+                                        name="id_item_satuan" id="id_item_satuan">
+                                        {{-- diisi via AJAX saat item dipilih --}}
+                                    </select>
+                                    @error('id_item_satuan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="ppn" class="form-label">Termasuk PPN?</label>
+                                    <select class="form-select" name="ppn" id="ppn">
+                                        <option value="t">Ya</option>
+                                        <option value="f">Tidak</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="harga_satuan" class="form-label">Harga Satuan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('harga_satuan') is-invalid @enderror"
+                                        id="harga_satuan" name="harga_satuan" type="text" placeholder="Contoh: 10000"
+                                        value="{{ old('harga_satuan') }}">
+                                    @error('harga_satuan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-1">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pembeliantunai') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- Daftar detail item --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-centered mb-0" id="dataTable"
+                            width="100%" cellspacing="0">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>Nama Item</th>
+                                    <th>Kuantitas</th>
+                                    <th>Satuan</th>
+                                    <th>Harga Dasar</th>
+                                    <th>PPN</th>
+                                    <th>Harga Satuan</th>
+                                    <th>Total</th>
+                                    <th style="width: 90px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @php
+                                    $total = 0;
+                                @endphp
+                                @foreach ($data as $row)
+                                    <tr>
+                                        <td>{{ $row->nama_item }}</td>
+                                        <td class="text-center">{{ $row->kuantitas }}</td>
+                                        <td class="text-center">{{ $row->satuan }}</td>
+                                        <td align="right">@currency($row->base_price)</td>
+                                        <td align="right">@currency($row->ppn)</td>
+                                        <td align="right">@currency($row->base_price + $row->ppn)</td>
+                                        <td align="right">@currency(($row->base_price + $row->ppn) * $row->kuantitas)</td>
+                                        <td class="text-center">
+                                            <a onclick="deleteConfirm(this); return false;" href="#"
+                                                data-id="{{ $row->id_pembelian_tunai_detail }}"
+                                                class="btn btn-sm btn-danger" title="Hapus">
+                                                <i class="mdi mdi-trash-can-outline"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    @php
+                                        $total = $total + ($row->base_price + $row->ppn) * $row->kuantitas;
+                                    @endphp
+                                @endforeach
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th colspan="6" class="text-end">Total Pembelian</th>
+                                    <th class="text-end">@currency($total)</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @include('layouts.partials.delete-modal')
+
+    @push('scripts')
+        <script>
+            $("#id_item").change(function() {
+                var id_item = $(this).val();
+                var sel_satuan = $("#id_item_satuan");
+                var url = '{{ route('item.getsatuan', ':id') }}';
+                url = url.replace(':id', id_item)
+                $.ajax({
+                    url: url,
+                    type: "get",
+                    dataType: "json",
+                    success: function(result) {
+                        sel_satuan.empty();
+                        $.each(result, function(key, value) {
+                            sel_satuan.append('<option value = "' + value.id_item_satuan + '">' +
+                                value.satuan + '</option>');
+                        });
+                    }
+                });
+            });
+        </script>
+        @include('layouts.partials.delete-script', ['destroyBase' => url('pembeliantunai/destroydetail')])
+    @endpush
 </x-app-layout>

@@ -2,77 +2,71 @@
     @section('title')
         {{ $title }}
     @endsection
-    <!-- Alert success -->
-    @if ($message = Session::get('success'))
-        <div class="alert alert-success">
-            <p>{{ $message }}</p>
-        </div>
-    @endif
-    <!-- Akhir alert success -->
 
-    <!-- Alert success -->
-    @if ($message = Session::get('warning'))
-        <div class="alert alert-warning">
-            <p>{{ $message }}</p>
-        </div>
-    @endif
-    <!-- Akhir alert success -->
+    @push('styles')
+        @include('layouts.partials.datatables-styles')
+    @endpush
 
-    <!-- DataTales Example -->
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h4 class="m-0 header-title text-primary">Data {{ $title }}</h4>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th>Nama Aset</th>
-                            <th>Kategori Aset</th>
-                            <th>Total Inventaris</th>
-                            <th>Total Pengeluaran</th>
-                            <th>Stok Tersedia</th>
-                            <th>Nilai Inventaris</th>
-                            <th>Detail</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($data as $row)
-                            <tr>
-                                <td>{{ $row->nama_aset }}</td>
-                                <td>{{ $row->nama_kategori_aset }}</td>
-                                <td>{{ $row->total_inventaris }}</td>
-                                <td>{{ $row->total_pengeluaran }}</td>
-                                <td>{{ $row->total_inventaris - $row->total_pengeluaran }}</td>
-                                <td align="right">@currency($row->nilai_inventaris)</td>
-                                <td>
-                                    <a href="{{ route('inventaris.detail', $row->id_aset) }}"
-                                        class="btn btn-warning btn-circle">
-                                        <i class="fas fa-list"></i>
-                                    </a>
-                                    <a href="{{ route('inventaris.detail2', $row->id_aset) }}"
-                                        class="btn btn-primary btn-circle">
-                                        <i class="fas fa-list"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="header-title mb-0">Data {{ $title }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-centered dt-responsive nowrap mb-0"
+                            id="dataTable" width="100%">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nama Aset</th>
+                                    <th>Kategori Aset</th>
+                                    <th class="text-end">Total Inventaris</th>
+                                    <th class="text-end">Total Pengeluaran</th>
+                                    <th class="text-end">Stok Tersedia</th>
+                                    <th class="text-end">Nilai Inventaris</th>
+                                    <th class="text-center" style="width: 120px;">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($data as $row)
+                                    <tr>
+                                        <td>{{ $row->nama_aset }}</td>
+                                        <td>{{ $row->nama_kategori_aset }}</td>
+                                        <td class="text-end">{{ $row->total_inventaris }}</td>
+                                        <td class="text-end">{{ $row->total_pengeluaran }}</td>
+                                        <td class="text-end">{{ $row->total_inventaris - $row->total_pengeluaran }}</td>
+                                        <td align="right">@currency($row->nilai_inventaris)</td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-1 flex-nowrap">
+                                                <a href="{{ route('inventaris.detail', $row->id_aset) }}"
+                                                    class="btn btn-sm btn-warning" title="Kartu Stok Inventaris">
+                                                    <i class="mdi mdi-format-list-bulleted"></i>
+                                                </a>
+                                                <a href="{{ route('inventaris.detail2', $row->id_aset) }}"
+                                                    class="btn btn-sm btn-primary" title="Penyusutan">
+                                                    <i class="mdi mdi-chart-line"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-
-
-
-    <!-- Page level plugins -->
-    <script src="{{ asset('sbadmin/vendor/datatables/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ asset('sbadmin/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
-    <script>
-        $(document).ready(function() {
-            $('#dataTable').DataTable();
-        });
-    </script>
+    @push('scripts')
+        @include('layouts.partials.datatables-scripts')
+        <script>
+            $(document).ready(function() {
+                $('#dataTable').DataTable({
+                    responsive: true
+                });
+            });
+        </script>
+    @endpush
 </x-app-layout>

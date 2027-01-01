@@ -1,179 +1,158 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-
-
-        <!-- Alert success -->
-        @if ($message = Session::get('success'))
-            <div class="alert alert-success">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <!-- Alert success -->
-        @if ($message = Session::get('warning'))
-            <div class="alert alert-warning">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <div class="row">
-            <!-- DataTales Example -->
+    {{-- Info header pemesanan penjualan --}}
+    <div class="row">
+        <div class="col-12">
             <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">{{ $title }}</h4>
+                    <a href="{{ route('pemesananpenjualan') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
                 <div class="card-body">
-                    <div class="clearfix">
-                        <div class="float-start">
-                            <h1 class="h3 mb-2 text-gray-800 text-primary">{{ $title }}</h1>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">No Pemesanan Penjualan</dt>
+                                <dd class="col-sm-7">{{ $no_pemesanan_penjualan_header }}</dd>
+                                <dt class="col-sm-5">Tanggal Pemesanan</dt>
+                                <dd class="col-sm-7">{{ $tgl_pemesanan }}</dd>
+                                <dt class="col-sm-5">Keterangan</dt>
+                                <dd class="col-sm-7">{{ $keterangan }}</dd>
+                            </dl>
                         </div>
-                        <div class="float-end">
-                            <input class="btn btn-primary waves-effect waves-light" type="submit" value="Simpan">
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="sub-header">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="float-start mt-3">
-                                    <p class="m-t-10"><strong>No Pemesanan Penjualan : </strong>
-                                        {{ $no_pemesanan_penjualan_header }}</p>
-                                    <p class="m-t-10"><strong>Tanggal Pemesanan : </strong> {{ $tgl_pemesanan }}</p>
-                                    <p class="m-t-10"><strong>Keterangan : </strong> {{ $keterangan }}</p>
-                                </div>
-                                <div class="float-end mt-3">
-                                    <p class="m-t-10"><strong>Nama Pelanggan : </strong> {{ $nama_pelanggan }} </p>
-                                    <p class="m-t-10"><strong>Status : </strong> {{ $status }} </p>
-                                </div>
-                            </div>
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">Nama Pelanggan</dt>
+                                <dd class="col-sm-7">{{ $nama_pelanggan }}</dd>
+                                <dt class="col-sm-5">Status</dt>
+                                <dd class="col-sm-7"><span class="badge bg-secondary">{{ $status }}</span></dd>
+                            </dl>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Form tambah item --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="header-title mb-0">Tambah Item</h4>
+                </div>
+                <div class="card-body">
                     <form action="{{ route('pemesananpenjualan.storedetail') }}" method="post">
                         @csrf
                         <input type="hidden" name="id_pemesanan_penjualan_header" id="id_pemesanan_penjualan_header"
                             value="{{ $id_pemesanan_penjualan_header }}">
-                        <div class="mb-3"><label for="id_item">Item</label>
-                            <select class="form-control form-control-solid" name="id_item" id="id_item">
-                                <option value="">-- Pilih Nama Item--</option>
-                                @foreach ($data_item as $p)
-                                    <option value="{{ $p->id_item }}">{{ $p->nama_item }} ({{ $p->stok }}
-                                        {{ $p->satuan }})</option>
-                                @endforeach
-                            </select>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_item" class="form-label">Item <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_item') is-invalid @enderror" name="id_item"
+                                        id="id_item">
+                                        <option value="">-- Pilih Nama Item--</option>
+                                        @foreach ($data_item as $p)
+                                            <option value="{{ $p->id_item }}">{{ $p->nama_item }} ({{ $p->stok }}
+                                                {{ $p->satuan }})</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_item')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="kuantitas" class="form-label">Kuantitas <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('kuantitas') is-invalid @enderror" id="kuantitas"
+                                        name="kuantitas" type="text" placeholder="Contoh: 2"
+                                        value="{{ old('kuantitas') }}">
+                                    @error('kuantitas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="harga_satuan" class="form-label">Harga Satuan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('harga_satuan') is-invalid @enderror"
+                                        id="harga_satuan" name="harga_satuan" type="text" placeholder="Contoh: 10000"
+                                        value="{{ old('harga_satuan') }}">
+                                    @error('harga_satuan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="mb-3"><label for="kuantitas">Kuantitas</label>
-                            <input class="form-control form-control-solid" id="kuantitas" name="kuantitas"
-                                type="textbox" placeholder="Contoh: 2" value="{{ old('kuantitas') }}">
+                        <div class="mt-1">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pemesananpenjualan') }}" role="button">Batal</a>
                         </div>
-
-                        <div class="mb-3"><label for="harga_satuan">Harga Satuan</label>
-                            <input class="form-control form-control-solid" id="harga_satuan" name="harga_satuan"
-                                type="text" placeholder="Contoh: 10 000" value="{{ old('satuan') }}">
-                        </div>
-                        <!-- untuk tombol simpan -->
-                        <input class="btn btn-primary waves-effect waves-light" type="submit" value="Simpan">
-
-                        <!-- untuk tombol batal simpan -->
-                        <a class="btn btn-secondary waves-effect" href="{{ url('/pemesananpenjualan') }}"
-                            role="button">Batal</a>
-
                     </form>
                 </div>
             </div>
         </div>
-        <div class="row">
+    </div>
+
+    {{-- Daftar item --}}
+    <div class="row">
+        <div class="col-12">
             <div class="card">
-                <div class="card-body table-responsive">
-                    <table class="table table-bordered dt-responsive nowrap" id="responsive-datatable">
-                        <thead>
-                            <tr>
-                                <th>Nama Item</th>
-                                <th>Kuantitas</th>
-                                <th>Harga Satuan</th>
-                                <th>Total</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($data as $row)
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-centered mb-0" id="dataTable"
+                            width="100%">
+                            <thead class="table-light">
                                 <tr>
-                                    <td>{{ $row->nama_item }}</td>
-                                    <td>{{ $row->kuantitas }}</td>
-                                    <td>{{ $row->harga_satuan }}</td>
-                                    <td>{{ $row->harga_satuan * $row->kuantitas }}</td>
-                                    <td>
-                                        <a href="{{ route('pemesananpenjualan.editdetail', $row->id_pemesanan_penjualan_detail) }}"
-                                            class="btn btn-success btn-circle">
-                                            <i class="fas fa-check"></i>
-                                        </a>
-
-                                        <a onclick="deleteConfirm(this); return false;" href="#"
-                                            data-id="{{ $row->id_pemesanan_penjualan_detail }}"
-                                            class="btn btn-danger btn-circle">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                    </td>
+                                    <th>Nama Item</th>
+                                    <th class="text-center">Kuantitas</th>
+                                    <th class="text-end">Harga Satuan</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-center" style="width: 120px;">Aksi</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-
-    </div>
-
-
-    <script>
-        $(document).ready(function() {
-            $('#dataTable').DataTable();
-        });
-    </script>
-
-    <script>
-        function deleteConfirm(e) {
-            var tomboldelete = document.getElementById('btn-delete')
-            id = e.getAttribute('data-id');
-
-            var url3 = "{{ url('pemesananpenjualan/destroydetail/') }}";
-            var url4 = url3.concat("/", id);
-            tomboldelete.setAttribute("href", url4); //akan meload kontroller delete
-
-            var pesan = "Data dengan ID <b>"
-            var pesan2 = " </b>akan dihapus"
-            var res = id;
-            document.getElementById("xid").innerHTML = pesan.concat(res, pesan2);
-
-            var myModal = new bootstrap.Modal(document.getElementById('deleteModal'), {
-                keyboard: false
-            });
-
-            myModal.show();
-
-        }
-    </script>
-    <!-- Logout Delete Confirmation-->
-    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Apakah anda yakin?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body" id="xid"></div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a id="btn-delete" class="btn btn-danger" href="#">Hapus</a>
-
+                            </thead>
+                            <tbody>
+                                @foreach ($data as $row)
+                                    <tr>
+                                        <td>{{ $row->nama_item }}</td>
+                                        <td class="text-center">{{ $row->kuantitas }}</td>
+                                        <td class="text-end">{{ number_format($row->harga_satuan, 2, ',', '.') }}</td>
+                                        <td class="text-end">{{ number_format($row->harga_satuan * $row->kuantitas, 2, ',', '.') }}</td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-1 flex-nowrap">
+                                                <a href="{{ route('pemesananpenjualan.editdetail', $row->id_pemesanan_penjualan_detail) }}"
+                                                    class="btn btn-sm btn-success" title="Ubah">
+                                                    <i class="mdi mdi-pencil"></i>
+                                                </a>
+                                                <a onclick="deleteConfirm(this); return false;" href="#"
+                                                    data-id="{{ $row->id_pemesanan_penjualan_detail }}"
+                                                    class="btn btn-sm btn-danger" title="Hapus">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    @include('layouts.partials.delete-modal')
+
+    @push('scripts')
+        @include('layouts.partials.delete-script', ['destroyBase' => url('pemesananpenjualan/destroydetail')])
+    @endpush
 </x-app-layout>

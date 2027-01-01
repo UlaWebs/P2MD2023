@@ -3,62 +3,67 @@
         {{ $title }}
     @endsection
 
-    <!-- Content Row -->
     <div class="row">
-
-        <div class="col-xl-12 col-lg-12 col-sm-12">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h4 class="m-0 header-title text-primary">Tambah Data {{ $title }}</h4>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Tambah Data {{ $title }}</h4>
+                    <a href="{{ url('/akun') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
-
-                <!-- Card Body -->
                 <div class="card-body">
-                    <!-- Display Error jika ada error -->
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                    <!-- Akhir Display Error -->
-
-                    <!-- Awal Dari Input Form -->
                     <form action="{{ route('akun.store') }}" method="post">
                         @csrf
-                        <div class="mb-3"><label for="jumlahpenginapanlabel">Kode Akun</label>
-                            <input class="form-control form-control-solid" id="kode_akun" name="kode_akun"
-                                type="text" placeholder="Contoh: 111" value="{{ old('kode_akun') }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="kode_akun" class="form-label">Kode Akun <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('kode_akun') is-invalid @enderror" id="kode_akun"
+                                        name="kode_akun" type="text" placeholder="Contoh: 111"
+                                        value="{{ old('kode_akun') }}">
+                                    @error('kode_akun')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nama_akun" class="form-label">Nama Akun <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('nama_akun') is-invalid @enderror" id="nama_akun"
+                                        name="nama_akun" type="text" placeholder="Cth: Kas"
+                                        value="{{ old('nama_akun') }}">
+                                    @error('nama_akun')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_jenis_akun" class="form-label">Nama Jenis Akun <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_jenis_akun') is-invalid @enderror"
+                                        name="id_jenis_akun" id="id_jenis_akun">
+                                        <option value="">-- Pilih Nama Jenis Akun --</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_jenis_akun }}"
+                                                {{ old('id_jenis_akun') == $p->id_jenis_akun ? 'selected' : '' }}>
+                                                {{ $p->nama_jenis_akun }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_jenis_akun')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
-
-                        <div class="mb-3"><label for="jumlahkendaraanlabel">Nama Akun</label>
-                            <input class="form-control form-control-solid" id="nama_akun" name="nama_akun"
-                                placeholder="Cth: Kas">{{ old('nama_akun') }}
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/akun') }}" role="button">Batal</a>
                         </div>
-
-                        <div class="mb-3"><label for="jumlahkendaraanlabel">Nama Jenis Akun</label>
-                            <select class="form-control form-control-solid" name="id_jenis_akun" id="id_jenis_akun">
-                                <option value="">-- Pilih Nama Jenis Akun --</option>
-                                @foreach ($data as $p)
-                                    <option value="{{ $p->id_jenis_akun }}">{{ $p->nama_jenis_akun }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <br>
-                        <!-- untuk tombol simpan -->
-
-                        <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                        <!-- untuk tombol batal simpan -->
-                        <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/akun') }}" role="button">Batal</a>
-
                     </form>
-                    <!-- Akhir Dari Input Form -->
                 </div>
             </div>
         </div>

@@ -1,110 +1,99 @@
 <x-app-layout>
-    <div class="container-fluid">
+    @section('title')
+        {{ $title ?? 'Pengeluaran Biaya' }} (Edit)
+    @endsection
 
-        <!-- Page Heading -->
-        <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-        </div>
-
-        <!-- Content Row -->
-
-        <div class="row">
-
-            <!-- Area Chart -->
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 font-weight-bold text-primary">Ubah Data Pengeluaran Biaya</h4>
-
-                        <!-- Tombol Tambah Data -->
-                        <a href="#" class="btn btn-primary btn-icon-split btn-sm">
-                            <span class="icon text-white-50">
-                                <i class="fas fa-plus"></i>
-                            </span>
-                            <span class="text">Tambah Data</span>
-                        </a>
-                        <!-- Akghir Tombol Tambah Data -->
-
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Ubah Data Pengeluaran Biaya</h4>
+                    <a href="{{ url('/pengeluaranbiaya') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('pengeluaranbiaya.update') }}" method="post">
+                        @csrf
+                        <input type="hidden" id="id_pengeluaran_biaya" name="id_pengeluaran_biaya"
+                            value="{{ $id_pengeluaran_biaya }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_pengeluaran_biaya" class="form-label">Tanggal Pengeluaran Biaya <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_pengeluaran_biaya') is-invalid @enderror"
+                                        id="tgl_pengeluaran_biaya" name="tgl_pengeluaran_biaya" type="date"
+                                        value="{{ old('tgl_pengeluaran_biaya', $tgl_pengeluaran_biaya) }}">
+                                    @error('tgl_pengeluaran_biaya')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        @endif
-                        <!-- Akhir Display Error -->
-
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('pengeluaranbiaya.update') }}" method="post">
-                            @csrf
-                            <input type="hidden" id="id_pengeluaran_biaya" name="id_pengeluaran_biaya" value="{{ $id_pengeluaran_biaya }}">
-                            <div class="mb-3"><label for="tgl_pengeluaran_biaya">Tanggal Pengeluaran Biaya</label>
-                                <input class="form-control form-control-solid" id="tgl_pengeluaran_biaya" name="tgl_pengeluaran_biaya"
-                                    type="date" placeholder="Contoh: Fulanah" value="{{ $tgl_pengeluaran_biaya }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keterangan" class="form-label">Keterangan</label>
+                                    <input class="form-control @error('keterangan') is-invalid @enderror" id="keterangan"
+                                        name="keterangan" type="text" value="{{ old('keterangan', $keterangan) }}">
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="keterangan">Keterangan</label>
-                                <input class="form-control form-control-solid" id="keterangan" name="keterangan"
-                                    type="textbox" placeholder="Contoh: Jl. Raya Bandung" value="{{ $keterangan }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_biaya" class="form-label">Biaya <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_biaya') is-invalid @enderror" name="id_biaya"
+                                        id="id_biaya">
+                                        <option value="">-- Pilih Biaya --</option>
+                                        @foreach ($biaya as $p)
+                                            <option value="{{ $p->id_biaya }}"
+                                                {{ $p->id_biaya == old('id_biaya', $id_biaya) ? 'selected' : '' }}>
+                                                {{ $p->nama_biaya }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_biaya')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="id_biaya">Biaya</label>
-                                <select class="form-control form-control-solid" name="id_biaya"
-                                    id="id_biaya">
-                                    <option value="">-- Pilih Biaya --</option>
-                                    @foreach ($biaya as $p)
-                                        <option value="{{ $p->id_biaya }}"
-                                            {{ $p->id_biaya == $id_biaya ? 'selected' : '' }}>
-                                            {{ $p->nama_biaya }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_kas" class="form-label">Kas <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_kas') is-invalid @enderror" name="id_kas"
+                                        id="id_kas">
+                                        <option value="">-- Pilih Kas --</option>
+                                        @foreach ($kas as $p)
+                                            <option value="{{ $p->id_kas }}"
+                                                {{ $p->id_kas == old('id_kas', $id_kas) ? 'selected' : '' }}>
+                                                {{ $p->nama_kas }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_kas')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="id_kas">Kas</label>
-                                <select class="form-control form-control-solid" name="id_kas" id="id_kas">
-                                    <option value="">-- Pilih Kas --</option>
-                                    @foreach ($kas as $p)
-                                        <option value="{{ $p->id_kas }}"
-                                            {{ $p->id_kas == $id_kas ? 'selected' : '' }}>{{ $p->nama_kas }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nominal" class="form-label">Nominal <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('nominal') is-invalid @enderror" id="nominal"
+                                        name="nominal" type="number" value="{{ old('nominal', $nominal) }}">
+                                    @error('nominal')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
+                        </div>
 
-                            <div class="mb-3"><label for="nominal">Nominal</label>
-                                <input class="form-control form-control-solid" id="nominal"
-                                    name="nominal" type="number" placeholder="Contoh: Fulanah"
-                                    value="{{ $nominal }}">
-                            </div>
-
-                            <br>
-                            <!-- untuk tombol simpan -->
-
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pengeluaranbiaya') }}"
-                                role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pengeluaranbiaya') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-
         </div>
-
-
-        <!-- /.container-fluid -->
     </div>
 </x-app-layout>

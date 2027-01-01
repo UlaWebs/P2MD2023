@@ -1,83 +1,78 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+    @endpush
 
-        <!-- Page Heading -->
-        <div class="d-flex flex-row align-items-center justify-content-between">
-            <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
-            <a href="{{ route('ledger') }}" class="btn btn-primary btn-icon-split btn-sm">
-                <span class="text">Kembali</span>
-            </a>
-        </div>
+    @include('layouts.partials.report-toolbar', ['back' => route('ledger')])
 
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 text-center">
-                <h4 class="m-0 font-weight-bold text-primary">{{ $title }}</h4>
-                <p class="m-0 font-weight-bold text-secondary">PT. Wonderfull Rotan</p>
-                <p class="m-0 text-secondary">
-                    {{ \Carbon\Carbon::parse($tgl1)->format('d M Y') }} - {{
-                    \Carbon\Carbon::parse($tgl2)->format('d M Y') }}
-                </p>
-            </div>
+    <div class="card">
+        <div class="card-body">
+            @include('layouts.partials.report-header', [
+                'reportTitle' => $title,
+                'periode' =>
+                    \Carbon\Carbon::parse($tgl1)->format('d M Y') .
+                    ' - ' .
+                    \Carbon\Carbon::parse($tgl2)->format('d M Y'),
+            ])
 
-            <div class="card-body">
-                @foreach ($data_akun as $akun)
+            @foreach ($data_akun as $akun)
                 @php
-                $saldo = $akun->saldo_awal;
-                $is_debit_account = $akun->posisi == 'D';
+                    $saldo = $akun->saldo_awal;
+                    $is_debit_account = $akun->posisi == 'D';
                 @endphp
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <tr>
-                            <td colspan="4"><strong>{{ $akun->kode_akun }}</strong>
-                                <strong>{{ $akun->nama_akun }}</strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="3"><strong>Saldo Awal</strong></td>
-                            <td align="right"><strong>{{ number_format($akun->saldo_awal, 2, ',', '.') }}</strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th width="20%">Tanggal</th>
-                            <th>Keterangan</th>
-                            <th width="15%">Debet</th>
-                            <th width="15%">Kredit</th>
-                        </tr>
-                        @foreach ($data_transaksi as $transaksi)
-                        @if ($transaksi->id_akun == $akun->id_akun)
-                        <tr>
-                            <td>{{ date_format(date_create($transaksi->tgl_jurnal), 'd F Y') }}</td>
-                            <td>{{ $transaksi->keterangan }}</td>
-                            <td align="right">{{ number_format($transaksi->debet, 2, ',', '.') }}</td>
-                            <td align="right">{{ number_format($transaksi->kredit, 2, ',', '.') }}</td>
-                        </tr>
-
-                        @php
-                        if ($is_debit_account) {
-                        // Akun bertambah di debet dan berkurang di kredit
-                        $saldo += $transaksi->debet;
-                        $saldo -= $transaksi->kredit;
-                        } else {
-                        // Akun bertambah di kredit dan berkurang di debet
-                        $saldo -= $transaksi->debet;
-                        $saldo += $transaksi->kredit;
-                        }
-                        @endphp
-                        @endif
-                        @endforeach
-                        <tr>
-                            <td colspan="3"><strong>Saldo Akhir</strong></td>
-                            <td align="right">
-                                <strong>{{ number_format($saldo, 2, ',', '.') }}</strong>
-                            </td>
-                        </tr>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm table-bordered mb-0" width="100%">
+                        <thead>
+                            <tr class="table-primary">
+                                <th colspan="4">{{ $akun->kode_akun }} &mdash; {{ $akun->nama_akun }}</th>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="fw-bold">Saldo Awal</td>
+                                <td class="text-end fw-bold">{{ number_format($akun->saldo_awal, 2, ',', '.') }}</td>
+                            </tr>
+                            <tr class="table-light">
+                                <th style="width: 20%;">Tanggal</th>
+                                <th>Keterangan</th>
+                                <th class="text-end" style="width: 15%;">Debet</th>
+                                <th class="text-end" style="width: 15%;">Kredit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($data_transaksi as $transaksi)
+                                @if ($transaksi->id_akun == $akun->id_akun)
+                                    <tr>
+                                        <td>{{ date_format(date_create($transaksi->tgl_jurnal), 'd F Y') }}</td>
+                                        <td>{{ $transaksi->keterangan }}</td>
+                                        <td class="text-end">{{ number_format($transaksi->debet, 2, ',', '.') }}</td>
+                                        <td class="text-end">{{ number_format($transaksi->kredit, 2, ',', '.') }}</td>
+                                    </tr>
+                                    @php
+                                        if ($is_debit_account) {
+                                            // Akun bertambah di debet dan berkurang di kredit
+                                            $saldo += $transaksi->debet;
+                                            $saldo -= $transaksi->kredit;
+                                        } else {
+                                            // Akun bertambah di kredit dan berkurang di debet
+                                            $saldo -= $transaksi->debet;
+                                            $saldo += $transaksi->kredit;
+                                        }
+                                    @endphp
+                                @endif
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <th colspan="3">Saldo Akhir</th>
+                                <th class="text-end">{{ number_format($saldo, 2, ',', '.') }}</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
-                @endforeach
-            </div>
+            @endforeach
         </div>
-
     </div>
 </x-app-layout>

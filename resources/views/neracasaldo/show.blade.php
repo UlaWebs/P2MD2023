@@ -1,179 +1,77 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+    @endpush
 
-        <div class="d-flex flex-row align-items-center justify-content-between">
-            <!-- Page Heading -->
-            <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
-            <a href="{{ route('neracasaldo') }}" class="btn btn-primary btn-icon-split btn-sm">
-                <span class="text">Kembali</span>
-            </a>
-        </div>
+    @include('layouts.partials.report-toolbar', ['back' => route('neracasaldo')])
 
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 text-center">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
-                <p class="m-0 font-weight-bold text-secondary">PT. Wonderfull Rotan</p>
-                <p class="m-0 text-secondary">
-                    {{ \Carbon\Carbon::parse($tgl)->format('d M Y') }}
-                </p>
-            </div>
+    @php
+        // Urutan & sisi saldo sama seperti versi asli. D = kolom Debet, K = kolom Kredit.
+        // Hanya akun non-grup (is_group == 0) yang ditampilkan dan dijumlah.
+        $sections = [
+            [$activa, 'D'],
+            [$kewajiban, 'K'],
+            [$modal, 'K'],
+            [$pendapatan, 'K'],
+            [$hpp, 'D'],
+            [$beban, 'D'],
+            [$pendapatan_lain, 'K'],
+        ];
+        $total_aktiva = 0; // total kolom Debet
+        $total_pasiva = 0; // total kolom Kredit
+    @endphp
 
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+    <div class="card">
+        <div class="card-body">
+            @include('layouts.partials.report-header', [
+                'reportTitle' => $title,
+                'periode' => 'Per ' . \Carbon\Carbon::parse($tgl)->format('d M Y'),
+            ])
 
-                        @php
-                        $total_aset = 0;
-                        @endphp
-
-                        @foreach ($activa as $p)
-                        @if ($p->is_group == 0)
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover mb-0" width="100%">
+                    <thead class="table-light">
                         <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                            <td></td>
+                            <th style="width: 15%;">Kode Akun</th>
+                            <th>Nama Akun</th>
+                            <th class="text-end" style="width: 20%;">Debet</th>
+                            <th class="text-end" style="width: 20%;">Kredit</th>
                         </tr>
-                        @php
-                        $total_aset = $total_aset + $p->saldo;
-                        @endphp
-                        @endif
+                    </thead>
+                    <tbody>
+                        @foreach ($sections as [$rows, $side])
+                            @foreach ($rows as $p)
+                                @if ($p->is_group == 0)
+                                    <tr>
+                                        <td>{{ $p->kode_akun }}</td>
+                                        <td>{{ $p->nama_akun }}</td>
+                                        @if ($side == 'D')
+                                            <td class="text-end">{{ number_format($p->saldo, 2, ',', '.') }}</td>
+                                            <td></td>
+                                            @php $total_aktiva = $total_aktiva + $p->saldo; @endphp
+                                        @else
+                                            <td></td>
+                                            <td class="text-end">{{ number_format($p->saldo, 2, ',', '.') }}</td>
+                                            @php $total_pasiva = $total_pasiva + $p->saldo; @endphp
+                                        @endif
+                                    </tr>
+                                @endif
+                            @endforeach
                         @endforeach
-
-                        @php
-                        $total_kewajiban = 0;
-                        @endphp
-
-                        @foreach ($kewajiban as $p)
-                        @if ($p->is_group == 0)
+                    </tbody>
+                    <tfoot class="table-light">
                         <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td></td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
+                            <th colspan="2">Total</th>
+                            <th class="text-end">{{ number_format($total_aktiva, 2, ',', '.') }}</th>
+                            <th class="text-end">{{ number_format($total_pasiva, 2, ',', '.') }}</th>
                         </tr>
-                        @php
-                        $total_kewajiban = $total_kewajiban + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-
-                        @php
-                        $total_modal = 0;
-                        @endphp
-
-                        @foreach ($modal as $p)
-                        @if ($p->is_group == 0)
-                        <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td></td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_modal = $total_modal + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-                        @php
-                        $total_pendapatan = 0;
-                        @endphp
-
-                        @foreach ($pendapatan as $p)
-                        @if ($p->is_group == 0)
-                        <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td></td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_pendapatan = $total_pendapatan + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-                        @php
-                        $total_hpp = 0;
-                        @endphp
-
-                        @foreach ($hpp as $p)
-                        @if ($p->is_group == 0)
-                        <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                            <td></td>
-                        </tr>
-                        @php
-                        $total_hpp = $total_hpp + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-                        @php
-                        $total_beban = 0;
-                        @endphp
-
-                        @foreach ($beban as $p)
-                        @if ($p->is_group == 0)
-                        <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                            <td></td>
-                        </tr>
-                        @php
-                        $total_beban = $total_beban + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-                        @php
-                        $total_pendapatan_lain = 0;
-                        @endphp
-
-                        @foreach ($pendapatan_lain as $p)
-                        @if ($p->is_group == 0)
-                        <tr>
-                            <td>{{ $p->kode_akun }}</td>
-                            <td>{{ $p->nama_akun }}</td>
-                            <td></td>
-                            <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                        </tr>
-                        @php
-                        $total_pendapatan_lain = $total_pendapatan_lain + $p->saldo;
-                        @endphp
-                        @endif
-                        @endforeach
-
-                        @php
-                        $total_pasiva =
-                        $total_kewajiban + $total_modal + $total_pendapatan + $total_pendapatan_lain;
-                        $total_aktiva = $total_aset + $total_hpp + $total_beban;
-                        @endphp
-
-                        <tr>
-                            <td colspan="2"><strong>Total</strong></td>
-                            <td align="right">
-                                <strong>
-                                    {{ number_format($total_aktiva, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                            <td align="right">
-                                <strong>
-                                    {{ number_format($total_pasiva, 2, ',', '.') }}
-                                </strong>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
+                    </tfoot>
+                </table>
             </div>
         </div>
-
     </div>
 </x-app-layout>

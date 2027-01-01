@@ -1,88 +1,83 @@
 <x-app-layout>
-    <div class="container-fluid">
+    @section('title')
+        Vendor (Edit)
+    @endsection
 
-        <!-- Page Heading -->
-        <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-        </div>
-
-        <!-- Content Row -->
-
-        <div class="row">
-
-            <!-- Area Chart -->
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 font-weight-bold text-primary">{{ isset($vendor) ? 'Edit Data Vendor' : 'Tambah
-                            Data Vendor' }}</h4>
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Ubah Data Vendor</h4>
+                    <a href="{{ url('/vendor') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('vendor.update') }}" method="post">
+                        @csrf
+                        <input id="id_vendor" name="id_vendor" type="hidden" value="{{ $id_vendor }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nama_vendor" class="form-label">Nama Vendor <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('nama_vendor') is-invalid @enderror" id="nama_vendor"
+                                        name="nama_vendor" type="text" placeholder="Contoh: Fulan"
+                                        value="{{ old('nama_vendor', $nama_vendor) }}">
+                                    @error('nama_vendor')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="alamat_vendor" class="form-label">Alamat Vendor <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('alamat_vendor') is-invalid @enderror" id="alamat_vendor"
+                                        name="alamat_vendor" type="text" placeholder="Contoh: Jl. Raya Bandung"
+                                        value="{{ old('alamat_vendor', $alamat_vendor) }}">
+                                    @error('alamat_vendor')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="no_telp_vendor" class="form-label">No Telepon Vendor <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('no_telp_vendor') is-invalid @enderror" id="no_telp_vendor"
+                                        name="no_telp_vendor" type="text" placeholder="Contoh: 081222312222"
+                                        value="{{ old('no_telp_vendor', $no_telp_vendor) }}">
+                                    @error('no_telp_vendor')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_akun_hutang" class="form-label">Nama Akun Hutang <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_akun_hutang') is-invalid @enderror"
+                                        name="id_akun_hutang" id="id_akun_hutang">
+                                        <option value="">-- Pilih Nama Akun Hutang --</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_akun }}"
+                                                {{ $p->id_akun == old('id_akun_hutang', $id_akun_hutang) ? 'selected' : '' }}>
+                                                {{ $p->nama_akun }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_akun_hutang')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
-                        @endif
-                        <!-- Akhir Display Error -->
 
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('vendor.update') }}" method="post">
-                            @csrf
-                            <input class="form-control form-control-solid" id="id_vendor" name="id_vendor" type="hidden"
-                                value="{{ $id_vendor }}">
-                            <div class="mb-3">
-                                <label for="nama_vendor">Nama Vendor</label>
-                                <input class="form-control form-control-solid" id="nama_vendor" name="nama_vendor"
-                                    type="text" placeholder="Contoh: Fulan" value="{{ $nama_vendor }}">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="alamat_vendor">Alamat Vendor</label>
-                                <input class="form-control form-control-solid" id="alamat_vendor" name="alamat_vendor"
-                                    type="text" placeholder="Contoh: Jl. Raya Bandung" value="{{ $alamat_vendor }}">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="no_telp_vendor">No Telepon Vendor</label>
-                                <input class="form-control form-control-solid" id="no_telp_vendor" name="no_telp_vendor"
-                                    type="text" placeholder="Contoh: 081222312222" value="{{ $no_telp_vendor }}">
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="id_akun_hutang">Nama Akun Hutang</label>
-                                <select class="form-control form-control-solid" name="id_akun_hutang"
-                                    id="id_akun_hutang">
-                                    <option value="">-- Pilih Nama Akun Hutang --</option>
-                                    @foreach ($data as $p)
-                                    <option value="{{ $p->id_akun }}" {{ $p->id_akun ==
-                                        $id_akun_hutang ? 'selected' : '' }}>
-                                        {{ $p->nama_akun }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <br>
-                            <!-- untuk tombol simpan -->
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark btn-sm" href="{{ url('/vendor') }}" role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/vendor') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-
-        <!-- /.container-fluid -->
     </div>
 </x-app-layout>

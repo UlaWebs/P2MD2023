@@ -2,71 +2,76 @@
     @section('title')
         {{ $title }}
     @endsection
-    <!-- Akhir alert success -->
+
+    @push('styles')
+        @include('layouts.partials.datatables-styles')
+    @endpush
 
     <div class="row">
-        <!-- DataTales Example -->
-        <div class="card">
-            <div class="card-body">
-                <div class="clearfix">
-                    <div class="float-start">
-                        <h1 class="h3 mb-2 text-gray-800 text-primary">Data {{ $title }}</h1>
-                    </div>
-                    <div class="float-end">
-                        <a class="btn btn-primary waves-effect waves-light" href="{{ route('penutup') }}"> Kembali </a>
-                    </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Data {{ $title }}</h4>
+                    <a class="btn btn-light btn-sm" href="{{ route('penutup') }}">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
-                <hr>
-                <div class="sub-header">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="float-start mt-3">
-                                <p class="m-t-10"><strong>No Jurnal : </strong> {{ $no_jurnal }}</p>
-                                <p class="m-t-10"><strong>Tanggal Jurnal : </strong> {{ $tgl_jurnal }}</p>
-                                <p class="m-t-10"><strong>Keterangan : </strong> {{ $keterangan }}</p>
-                                <p class="m-t-10"><strong>Jenis Transaksi : </strong> {{ $jenis_transaksi }}</p>
-                            </div>
-                        </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">No Jurnal</dt>
+                        <dd class="col-sm-9">{{ $no_jurnal }}</dd>
+                        <dt class="col-sm-3">Tanggal Jurnal</dt>
+                        <dd class="col-sm-9">{{ $tgl_jurnal }}</dd>
+                        <dt class="col-sm-3">Keterangan</dt>
+                        <dd class="col-sm-9">{{ $keterangan }}</dd>
+                        <dt class="col-sm-3">Jenis Transaksi</dt>
+                        <dd class="col-sm-9">{{ $jenis_transaksi }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-centered dt-responsive nowrap mb-0"
+                            id="dataTable" width="100%">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kode Akun</th>
+                                    <th>Nama Akun</th>
+                                    <th>Debet</th>
+                                    <th>Kredit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($data as $row)
+                                    <tr>
+                                        <td>{{ $row->kode_akun }}</td>
+                                        <td>{{ $row->nama_akun }}</td>
+                                        <td align="right">@currency($row->debet)</td>
+                                        <td align="right">@currency($row->kredit)</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="row">
-        <div class="card">
-            <div class="card-body table-responsive">
-                <table class="table table-bordered dt-responsive nowrap" id="responsive-datatable">
-                    <thead>
-                        <tr>
-                            <th>Kode Akun</th>
-                            <th>Nama Akun</th>
-                            <th>Debet</th>
-                            <th>Kredit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($data as $row)
-                            <tr>
-                                <td>{{ $row->kode_akun }}</td>
-                                <td>{{ $row->nama_akun }}</td>
-                                <td align='right'>@currency($row->debet)</td>
-                                <td align='right'>@currency($row->kredit)</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
 
-
-
-
-
-    <script>
-        $(document).ready(function() {
-            $('#dataTable').DataTable();
-        });
-    </script>
-    <!-- Logout Delete Confirmation-->
+    @push('scripts')
+        @include('layouts.partials.datatables-scripts')
+        <script>
+            $(document).ready(function() {
+                $('#dataTable').DataTable({
+                    responsive: true
+                });
+            });
+        </script>
+    @endpush
 </x-app-layout>

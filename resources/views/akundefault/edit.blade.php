@@ -2,73 +2,61 @@
     @section('title')
         {{ $title }} (Edit)
     @endsection
-    <!-- Content Row -->
+
     <div class="row">
-
-        <!-- Area Chart -->
-        <div class="col-xl-12 col-lg-12 col-sm-12">
-            <div class="card shadow mb-4">
-                <!-- Card Header - Dropdown -->
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h4 class="m-0 font-weight-bold text-primary">Ubah Data {{ $title }}</h4>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Ubah Data {{ $title }}</h4>
+                    <a href="{{ url('/akundefault') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
-                <!-- Card Body -->
                 <div class="card-body">
-                    <div class="chart-area" hidden>
-                        <canvas id="myAreaChart"></canvas>
-                    </div>
-
-                    <!-- Display Error jika ada error -->
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                    <!-- Akhir Display Error -->
-
-                    <!-- Awal Dari Input Form -->
                     <form action="{{ route('akundefault.update') }}" method="post">
                         @csrf
-                        <input class="form-control form-control-solid" id="id_akun_default" name="id_akun_default"
-                            type="hidden" placeholder="Contoh: 111" value="{{ $id_akun_default }}">
-                        <div class="mb-3"><label for="jumlahpenginapanlabel">Akun Default</label>
-                            <input class="form-control form-control-solid" id="keterangan" name="keterangan"
-                                type="text" placeholder="Contoh: 111" value="{{ $keterangan }}" readonly>
+                        <input id="id_akun_default" name="id_akun_default" type="hidden"
+                            value="{{ $id_akun_default }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keterangan" class="form-label">Akun Default</label>
+                                    <input class="form-control @error('keterangan') is-invalid @enderror"
+                                        id="keterangan" name="keterangan" type="text"
+                                        value="{{ old('keterangan', $keterangan) }}" readonly>
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_akun" class="form-label">Nama Akun <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_akun') is-invalid @enderror"
+                                        name="id_akun" id="id_akun">
+                                        <option value="">-- Pilih Nama Akun --</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_akun }}"
+                                                {{ $p->id_akun == old('id_akun', $id_akun) ? 'selected' : '' }}>
+                                                {{ $p->nama_akun }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_akun')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="mb-3"><label for="jumlahkendaraanlabel">Nama Akun</label>
-                            <select class="form-control form-control-solid" name="id_akun" id="id_akun">
-                                <option value="">-- Pilih Nama Akun --</option>
-                                @foreach ($data as $p)
-                                    <option value="{{ $p->id_akun }}" {{ $p->id_akun == $id_akun ? 'selected' : '' }}>
-                                        {{ $p->nama_akun }}</option>
-                                @endforeach
-                            </select>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/akundefault') }}" role="button">Batal</a>
                         </div>
-
-                        <br>
-                        <!-- untuk tombol simpan -->
-
-                        <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                        <!-- untuk tombol batal simpan -->
-                        <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/akundefault') }}"
-                            role="button">Batal</a>
-
                     </form>
-                    <!-- Akhir Dari Input Form -->
                 </div>
             </div>
         </div>
-
-
-    </div>
-
-
-    <!-- /.container-fluid -->
     </div>
 </x-app-layout>

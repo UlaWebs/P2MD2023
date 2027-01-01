@@ -1,153 +1,86 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.print-styles')
+    @endpush
 
-        <div class="d-flex flex-row align-items-center justify-content-between">
-            <!-- Page Heading -->
-            <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
-            <a href="{{ route('neraca') }}" class="btn btn-primary btn-icon-split btn-sm">
-                <span class="text">Kembali</span>
-            </a>
-        </div>
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 text-center">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
-                <p class="m-0 font-weight-bold text-secondary">PT. Wonderfull Rotan</p>
-                <p class="m-0 text-secondary">
-                    {{ \Carbon\Carbon::parse($tgl)->format('d M Y') }}
-                </p>
+    @include('layouts.partials.report-toolbar', ['back' => route('neraca')])
 
-            </div>
+    @php
+        // Total dihitung sama seperti versi asli: menjumlah saldo seluruh baris (termasuk baris grup).
+        $total_aktiva = collect($activa)->sum('saldo');
+        $total_kewajiban = collect($kewajiban)->sum('saldo');
+        $total_modal = collect($modal)->sum('saldo');
+        $total_labarugi = collect($labarugi)->sum('saldo');
+        $total_pasiva = $total_kewajiban + $total_modal + $total_labarugi;
+    @endphp
 
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <tr>
-                            <td width="50%">
-                                <table width="100%">
-                                    @php
-                                    $total_aktiva = 0;
-                                    @endphp
+    <div class="card">
+        <div class="card-body">
+            @include('layouts.partials.report-header', [
+                'reportTitle' => $title,
+                'periode' => 'Per ' . \Carbon\Carbon::parse($tgl)->format('d M Y'),
+            ])
 
-                                    @foreach ($activa as $p)
-                                    <tr>
-                                        @if ($p->is_group == 1)
-                                        <td><strong>{{ $p->nama_akun }}</strong></td>
-                                        @else
-                                        <td>{{ $p->nama_akun }}</td>
-                                        @endif
-                                        @if ($p->is_group == 0)
-                                        <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                                        @else
-                                        <td></td>
-                                        @endif
-                                    </tr>
-                                    @php
-                                    $total_aktiva = $total_aktiva + $p->saldo;
-                                    @endphp
-                                    @endforeach
-                                </table>
-                            </td>
-                            <td width="50%">
-                                <table width="100%">
-                                    @php
-                                    $total_kewajiban = 0;
-                                    @endphp
+            <div class="row">
+                {{-- AKTIVA --}}
+                <div class="col-md-6">
+                    <table class="table table-sm table-borderless report-table mb-0" width="100%">
+                        <thead class="table-light">
+                            <tr>
+                                <th colspan="2">Aktiva</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @include('layouts.partials.report-account-rows', ['rows' => $activa])
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light border-top border-2">
+                                <th>Total Aktiva</th>
+                                <th class="text-end">{{ number_format($total_aktiva, 2, ',', '.') }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
 
-                                    @foreach ($kewajiban as $p)
-                                    <tr>
-                                        @if ($p->is_group == 1)
-                                        <td><strong>{{ $p->nama_akun }}</strong></td>
-                                        @else
-                                        <td>{{ $p->nama_akun }}</td>
-                                        @endif
-                                        @if ($p->is_group == 0)
-                                        <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                                        @else
-                                        <td></td>
-                                        @endif
-                                    </tr>
-                                    @php
-                                    $total_kewajiban = $total_kewajiban + $p->saldo;
-                                    @endphp
-                                    @endforeach
-                                </table>
-
-                                <table width="100%">
-                                    @php
-                                    $total_modal = 0;
-                                    @endphp
-
-                                    @foreach ($modal as $p)
-                                    <tr>
-                                        @if ($p->is_group == 1)
-                                        <td><strong>{{ $p->nama_akun }}</strong></td>
-                                        @else
-                                        <td>{{ $p->nama_akun }}</td>
-                                        @endif
-                                        @if ($p->is_group == 0)
-                                        <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                                        @else
-                                        <td></td>
-                                        @endif
-                                    </tr>
-                                    @php
-                                    $total_modal = $total_modal + $p->saldo;
-                                    @endphp
-                                    @endforeach
-                                </table>
-
-                                <table width="100%">
-                                    @php
-                                    $total_labarugi = 0;
-                                    @endphp
-
-                                    @foreach ($labarugi as $p)
-                                    <tr>
-                                        <td><strong>Laba/Rugi Berjalan</strong></td>
-                                        <td align="right">{{ number_format($p->saldo, 2, ',', '.') }}</td>
-                                    </tr>
-                                    @php
-                                    $total_labarugi = $total_labarugi + $p->saldo;
-                                    @endphp
-                                    @endforeach
-                                </table>
-                            </td>
-                        </tr>
-                        @php
-                        $total_pasiva = $total_kewajiban + $total_modal + $total_labarugi;
-                        @endphp
-                        <tr>
-                            <td>
-                                <table width="100%">
-                                    <tr>
-                                        <td width="50%"><strong>Total Aktiva</strong></td>
-                                        <td width="50%" align="right">
-                                            <strong>
-                                                {{ number_format($total_aktiva, 2, ',', '.') }}
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                            <td>
-                                <table width="100%">
-                                    <tr>
-                                        <td width="50%"><strong>Total Pasiva</strong></td>
-                                        <td width="50%" align="right">
-                                            <strong>
-                                                {{ number_format($total_pasiva, 2, ',', '.') }}
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
+                {{-- PASIVA --}}
+                <div class="col-md-6">
+                    <table class="table table-sm table-borderless report-table mb-0" width="100%">
+                        <thead class="table-light">
+                            <tr>
+                                <th colspan="2">Pasiva</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @include('layouts.partials.report-account-rows', ['rows' => $kewajiban])
+                            @include('layouts.partials.report-account-rows', ['rows' => $modal])
+                            @foreach ($labarugi as $p)
+                                <tr>
+                                    <td class="fw-bold">Laba/Rugi Berjalan</td>
+                                    <td class="text-end">{{ number_format($p->saldo, 2, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light border-top border-2">
+                                <th>Total Pasiva</th>
+                                <th class="text-end">{{ number_format($total_pasiva, 2, ',', '.') }}</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
-        </div>
 
+            @if (round($total_aktiva, 2) != round($total_pasiva, 2))
+                <div class="alert alert-warning mt-3 mb-0 d-print-none">
+                    <i class="mdi mdi-alert-outline me-1"></i>
+                    Total Aktiva dan Total Pasiva tidak seimbang (selisih
+                    {{ number_format($total_aktiva - $total_pasiva, 2, ',', '.') }}).
+                </div>
+            @endif
+        </div>
     </div>
 </x-app-layout>
