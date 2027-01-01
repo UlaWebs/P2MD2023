@@ -1,96 +1,82 @@
 <x-app-layout>
-    <div class="container-fluid">
+    @section('title')
+        {{ $title ?? 'Pengiriman' }}
+    @endsection
 
-        <!-- Page Heading -->
-        <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-        </div>
-
-        <!-- Content Row -->
-
-        <div class="row">
-
-            <!-- Area Chart -->
-            <div class="col-xl-12 col-lg-12 col-sm-12">
-                <div class="card shadow mb-4">
-                    <!-- Card Header - Dropdown -->
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h4 class="m-0 font-weight-bold text-primary">Tambah Data Pengiriman</h4>
-
-                        <!-- Tombol Tambah Data -->
-                        <a href="#" class="btn btn-primary btn-icon-split btn-sm">
-                            <span class="icon text-white-50">
-                                <i class="fas fa-plus"></i>
-                            </span>
-                            <span class="text">Tambah Data</span>
-                        </a>
-                        <!-- Akghir Tombol Tambah Data -->
-
-                    </div>
-                    <!-- Card Body -->
-                    <div class="card-body">
-
-                        <!-- Display Error jika ada error -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul>
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Tambah Data Pengiriman</h4>
+                    <a href="{{ url('/pengiriman') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('pengiriman.store') }}" method="post">
+                        @csrf
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="tgl_pengiriman" class="form-label">Tanggal Pengiriman <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('tgl_pengiriman') is-invalid @enderror"
+                                        id="tgl_pengiriman" name="tgl_pengiriman" type="date"
+                                        value="{{ old('tgl_pengiriman') }}">
+                                    @error('tgl_pengiriman')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        @endif
-                        <!-- Akhir Display Error -->
-
-                        <!-- Awal Dari Input Form -->
-                        <form action="{{ route('pengiriman.store') }}" method="post">
-                            @csrf
-                            <div class="mb-3"><label for="tgl_pengiriman">Tanggal Pengiriman</label>
-                                <input class="form-control form-control-solid" id="tgl_pengiriman" name="tgl_pengiriman"
-                                    type="date" placeholder="Contoh: Fulanah" value="{{ old('tgl_pengiriman') }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_pemesanan_penjualan_header" class="form-label">No Pemesanan Penjualan <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_pemesanan_penjualan_header') is-invalid @enderror"
+                                        name="id_pemesanan_penjualan_header" id="id_pemesanan_penjualan_header">
+                                        <option value="">-- Pilih No Pemesanan Penjualan--</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_pemesanan_penjualan_header }}"
+                                                {{ old('id_pemesanan_penjualan_header') == $p->id_pemesanan_penjualan_header ? 'selected' : '' }}>
+                                                {{ $p->no_pemesanan_penjualan_header }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_pemesanan_penjualan_header')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="id_pemesanan_penjualan_header">ID Pemesanan
-                                    Penjualan</label>
-                                <select class="form-control form-control-solid" name="id_pemesanan_penjualan_header"
-                                    id="id_pemesanan_penjualan_header">
-                                    <option value="">-- Pilih No Pemesanan Penjualan--</option>
-                                    @foreach ($data as $p)
-                                        <option value="{{ $p->id_pemesanan_penjualan_header }}">
-                                            {{ $p->no_pemesanan_penjualan_header }}</option>
-                                    @endforeach
-                                </select>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keterangan" class="form-label">Keterangan</label>
+                                    <input class="form-control @error('keterangan') is-invalid @enderror" id="keterangan"
+                                        name="keterangan" type="text" placeholder="Contoh: Pengiriman pesanan Fulanah"
+                                        value="{{ old('keterangan') }}">
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-
-                            <div class="mb-3"><label for="keterangan">Keterangan</label>
-                                <input class="form-control form-control-solid" id="keterangan" name="keterangan"
-                                    type="text" placeholder="Contoh: Pemesanan Penjualan Dari Faulanah" value="{{ old('keterangan') }}">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="no_invoice" class="form-label">No Invoice</label>
+                                    <input class="form-control @error('no_invoice') is-invalid @enderror" id="no_invoice"
+                                        name="no_invoice" type="text" placeholder="Contoh: INV-XXXX"
+                                        value="{{ old('no_invoice') }}">
+                                    @error('no_invoice')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
+                        </div>
 
-                            <div class="mb-3"><label for="no_invoice">No Invoice</label>
-                                <input class="form-control form-control-solid" id="no_invoice" name="no_invoice"
-                                    type="text" placeholder="Contoh:" value="{{ old('no_invoice') }}">
-                            </div>
-
-                            <br>
-                            <!-- untuk tombol simpan -->
-
-                            <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                            <!-- untuk tombol batal simpan -->
-                            <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pengiriman') }}"
-                                role="button">Batal</a>
-
-                        </form>
-                        <!-- Akhir Dari Input Form -->
-                    </div>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pengiriman') }}" role="button">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-
         </div>
-
-
-        <!-- /.container-fluid -->
     </div>
 </x-app-layout>
