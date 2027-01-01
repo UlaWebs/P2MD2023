@@ -2,18 +2,23 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Smoke test entry point. Route '/' pada aplikasi ini melakukan redirect ke
+ * halaman login (lihat routes/web.php), BUKAN mengembalikan 200. Test bawaan
+ * Laravel semula mengharapkan 200 dan akan gagal di aplikasi ini; diperbaiki
+ * agar baseline mencerminkan perilaku nyata Laravel 10.
+ */
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_guest_to_login(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect('login');
+    }
 
-        $response->assertStatus(200);
+    public function test_login_page_is_reachable(): void
+    {
+        $this->get('/login')->assertOk();
     }
 }

@@ -3,6 +3,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         cacheDirectory=".phpunit.cache"
 >
     <testsuites>
         <testsuite name="Unit">
@@ -19,10 +20,24 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:OyhR8oA9EAmiUKeYgPQrK2VwZcti6i3b4R5NPoC5Vn4="/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- Laravel 11 menamai ulang CACHE_DRIVER -> CACHE_STORE (keduanya
+             disertakan agar aman bila ada kode lama yang masih membaca CACHE_DRIVER). -->
+        <env name="CACHE_STORE" value="array"/>
         <env name="CACHE_DRIVER" value="array"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
+        <!-- Tier A (auth/unit): SQLite in-memory + migration framework. -->
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <!-- Tier B (alur bisnis): PostgreSQL asli dengan skema dari
+             database/schema/pgsql-schema.sql. Override lewat environment lokal
+             bila berbeda. Test Tier B auto-skip jika DB ini belum tersedia. -->
+        <env name="DB_TESTING_HOST" value="127.0.0.1"/>
+        <env name="DB_TESTING_PORT" value="5432"/>
+        <env name="DB_TESTING_DATABASE" value="db_p2md2023_testing"/>
+        <env name="DB_TESTING_USERNAME" value="postgres"/>
+        <env name="DB_TESTING_PASSWORD" value="root"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

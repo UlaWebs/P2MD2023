@@ -155,20 +155,11 @@ return [
     |
     */
 
-    'providers' => ServiceProvider::defaultProviders()->merge([
-        /*
-         * Package Service Providers...
-         */
-
-        /*
-         * Application Service Providers...
-         */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
-        // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
-    ])->toArray(),
+    /*
+    | Catatan upgrade Laravel 11: daftar service provider aplikasi dipindahkan
+    | ke bootstrap/providers.php. Key 'providers' di sini sengaja dihapus agar
+    | provider tidak terdaftar ganda. Aliases kustom tetap dipertahankan.
+    */
 
     /*
     |--------------------------------------------------------------------------
