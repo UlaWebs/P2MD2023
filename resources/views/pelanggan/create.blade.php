@@ -1,80 +1,80 @@
 <x-app-layout>
-    <div class="container-fluid">
-
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-    </div>
-
-    <!-- Content Row -->
+    @section('title')
+        Pelanggan
+    @endsection
 
     <div class="row">
-
-        <!-- Area Chart -->
-        <div class="col-xl-12 col-lg-12 col-sm-12">
-            <div class="card shadow mb-4">
-                <!-- Card Header - Dropdown -->
-                <div
-                    class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h4 class="m-0 font-weight-bold text-primary">Tambah Data Pelanggan</h4>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Tambah Data Pelanggan</h4>
+                    <a href="{{ url('/pelanggan') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
-                <!-- Card Body -->
                 <div class="card-body">
-
-                    <!-- Display Error jika ada error -->
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                    <!-- Akhir Display Error -->
-
-                    <!-- Awal Dari Input Form -->
                     <form action="{{ route('pelanggan.store') }}" method="post">
                         @csrf
-                        <div class="mb-3"><label for="nama_pelanggan">Nama Pelanggan</label>
-                        <input class="form-control form-control-solid" id="nama_pelanggan" name="nama_pelanggan" type="text" placeholder="Contoh: Fulan" value="{{old('nama_pelanggan')}}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nama_pelanggan" class="form-label">Nama Pelanggan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('nama_pelanggan') is-invalid @enderror" id="nama_pelanggan"
+                                        name="nama_pelanggan" type="text" placeholder="Contoh: Fulan"
+                                        value="{{ old('nama_pelanggan') }}">
+                                    @error('nama_pelanggan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="alamat_pelanggan" class="form-label">Alamat Pelanggan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('alamat_pelanggan') is-invalid @enderror" id="alamat_pelanggan"
+                                        name="alamat_pelanggan" type="text" placeholder="Contoh: Jl. Raya Bandung"
+                                        value="{{ old('alamat_pelanggan') }}">
+                                    @error('alamat_pelanggan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="no_telp_pelanggan" class="form-label">No Telepon Pelanggan <span class="text-danger">*</span></label>
+                                    <input class="form-control @error('no_telp_pelanggan') is-invalid @enderror" id="no_telp_pelanggan"
+                                        name="no_telp_pelanggan" type="text" placeholder="Contoh: 081222312222"
+                                        value="{{ old('no_telp_pelanggan') }}">
+                                    @error('no_telp_pelanggan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_akun_piutang" class="form-label">Nama Jenis Akun <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('id_akun_piutang') is-invalid @enderror"
+                                        name="id_akun_piutang" id="id_akun_piutang">
+                                        <option value="">-- Pilih Nama Jenis Akun --</option>
+                                        @foreach ($data as $p)
+                                            <option value="{{ $p->id_akun }}">{{ $p->nama_akun }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('id_akun_piutang')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="mb-3"><label for="alamat_pelanggan">Alamat Pelanggan</label>
-                        <input class="form-control form-control-solid" id="alamat_pelanggan" name="alamat_pelanggan" type="text" placeholder="Contoh: Jl. Raya Bandung" value="{{old('alamat_pelanggan')}}">
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="mdi mdi-content-save me-1"></i> Simpan
+                            </button>
+                            <a class="btn btn-light" href="{{ url('/pelanggan') }}" role="button">Batal</a>
                         </div>
-
-                        <div class="mb-3"><label for="no_telp_pelanggan">No Telepon Pelanggan</label>
-                        <input class="form-control form-control-solid" id="no_telp_pelanggan" name="no_telp_pelanggan" type="text" placeholder="Contoh: 081222312222" value="{{old('no_telp_pelanggan')}}">
-                        </div>
-
-                        <div class="mb-3"><label for="id_akun_piutang">Nama Jenis Akun</label>
-                            <select class="form-control form-control-solid" name="id_akun_piutang" id="id_akun_piutang">
-                                <option value="">-- Pilih Nama Jenis Akun --</option>
-                                @foreach ($data as $p)
-                                    <option value="{{ $p->id_akun }}">{{ $p->nama_akun }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <br>
-                        <!-- untuk tombol simpan -->
-
-                        <input class="col-sm-1 btn btn-success btn-sm" type="submit" value="Simpan">
-
-                        <!-- untuk tombol batal simpan -->
-                        <a class="col-sm-1 btn btn-dark  btn-sm" href="{{ url('/pelanggan') }}" role="button">Batal</a>
-
                     </form>
-                    <!-- Akhir Dari Input Form -->
                 </div>
             </div>
         </div>
-
-
     </div>
-
-
-    <!-- /.container-fluid -->
-</div>
 </x-app-layout>
