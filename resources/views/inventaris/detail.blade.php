@@ -1,93 +1,70 @@
 <x-app-layout>
+    @section('title')
+        {{ $title }}
+    @endsection
 
-    <div class="container-fluid">
+    @push('styles')
+        @include('layouts.partials.datatables-styles')
+    @endpush
 
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ $title }}</h1>
-
-        <!-- Alert success -->
-        @if ($message = Session::get('success'))
-            <div class="alert alert-success">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <!-- Alert success -->
-        @if ($message = Session::get('warning'))
-            <div class="alert alert-warning">
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-        <!-- Akhir alert success -->
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h4 class="m-0 font-weight-bold text-primary">Data {{ $title }}</h4>
-
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="dataTable" style="width: 1500px" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>Nama Aset</th>
-                                <th>Kode</th>
-                                <th>Tanggal</th>
-                                <th>Keterangan</th>
-                                <th>Harga Perolehan</th>
-                                <th>Nilai Residu</th>
-                                <th>Stok Masuk</th>
-                                <th>Stok Keluar</th>
-                                <th>Stok Tersedia</th>
-                                <th>Nilai Stok</th>
-                            </tr>
-                        </thead>
-                        <tfoot>
-                            <tr>
-                                <th>Nama Aset</th>
-                                <th>Kode</th>
-                                <th>Tanggal</th>
-                                <th>Keterangan</th>
-                                <th>Harga Perolehan</th>
-                                <th>Nilai Residu</th>
-                                <th>Stok Masuk</th>
-                                <th>Stok Keluar</th>
-                                <th>Stok Tersedia</th>
-                                <th>Nilai Stok</th>
-                            </tr>
-                        </tfoot>
-                        <tbody>
-                            @foreach ($data as $row)
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="header-title mb-0">Data {{ $title }}</h4>
+                    <a href="{{ route('inventaris') }}" class="btn btn-light btn-sm">
+                        <i class="mdi mdi-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-centered dt-responsive nowrap mb-0"
+                            id="dataTable" width="100%">
+                            <thead class="table-light">
                                 <tr>
-                                    <td>{{ $row->nama_aset }}</td>
-                                    <td>{{ $row->kode_inventaris }}</td>
-                                    <td>{{ $row->tgl_perolehan_inventaris }}</td>
-                                    <td>{{ $row->keterangan }}</td>
-                                    <td>@currency($row->harga_perolehan)</td>
-                                    <td>@currency($row->nilai_residu)</td>
-                                    <td>{{ $row->kuantitas }}</td>
-                                    <td>{{ $row->total_pengeluaran }}</td>
-                                    <td>{{ $row->kuantitas - $row->total_pengeluaran }}</td>
-                                    <td>@currency(($row->kuantitas - $row->total_pengeluaran) * $row->harga_perolehan)</td>
+                                    <th>Nama Aset</th>
+                                    <th>Kode</th>
+                                    <th>Tanggal</th>
+                                    <th>Keterangan</th>
+                                    <th class="text-end">Harga Perolehan</th>
+                                    <th class="text-end">Nilai Residu</th>
+                                    <th class="text-end">Stok Masuk</th>
+                                    <th class="text-end">Stok Keluar</th>
+                                    <th class="text-end">Stok Tersedia</th>
+                                    <th class="text-end">Nilai Stok</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach ($data as $row)
+                                    <tr>
+                                        <td>{{ $row->nama_aset }}</td>
+                                        <td>{{ $row->kode_inventaris }}</td>
+                                        <td>{{ $row->tgl_perolehan_inventaris }}</td>
+                                        <td>{{ $row->keterangan }}</td>
+                                        <td align="right">@currency($row->harga_perolehan)</td>
+                                        <td align="right">@currency($row->nilai_residu)</td>
+                                        <td class="text-end">{{ $row->kuantitas }}</td>
+                                        <td class="text-end">{{ $row->total_pengeluaran }}</td>
+                                        <td class="text-end">{{ $row->kuantitas - $row->total_pengeluaran }}</td>
+                                        <td align="right">@currency(($row->kuantitas - $row->total_pengeluaran) * $row->harga_perolehan)</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
-
     </div>
 
-
-    <!-- Page level plugins -->
-    <script src="{{ asset('sbadmin/vendor/datatables/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ asset('sbadmin/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
-    <script>
-        $(document).ready(function() {
-            $('#dataTable').DataTable();
-        });
-    </script>
+    @push('scripts')
+        @include('layouts.partials.datatables-scripts')
+        <script>
+            $(document).ready(function() {
+                $('#dataTable').DataTable({
+                    responsive: true
+                });
+            });
+        </script>
+    @endpush
 </x-app-layout>
